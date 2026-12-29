@@ -1,6 +1,6 @@
 # Field Test Report — ARGUS USV · Four-Waypoint Mission followed by SmartRTL
 
-**Test ID:** `USV-20261226-03` · **Report version:** 1.1 · **Date of issue:** 2026-12-29
+**Test ID:** `USV-20261226-03` · **Report version:** 1.2 · **Date of issue:** 2026-12-29
 
 > **Erratum (versão 1.1, 2026-12-29) — duas correções, nenhum resultado invertido.**
 >
@@ -18,6 +18,10 @@
 > **(c) Nomenclatura.** Os failsafes de rádio produziram **`HOLD`** (`ModeNum = 4`), não `LOITER`:
 > no enum do **Rover** o modo 4 é `HOLD` — `LOITER` é o nome **Copter** do modo 5. A conclusão (o
 > comportamento observado contradiz `FS_ACTION = 2`) não muda.
+>
+> **(d) Versão 1.2 — coluna de vídeo.** A cronologia do §3 ganha a coluna `[mm:ss]`, ancorada no
+> arranque da missão (`00:43` = 17:15:14.0 UTC). Nenhum número é recalculado; a coluna serve para
+> encontrar o momento na gravação e é verificável por quem vir o vídeo (§1, nota de timebase).
 
 > Sources: `argus_v1/data/raw/2026-12-26/pixhawk_6c_00000074.BIN` (ArduPilot DataFlash, 206.8 MB,
 > 16:26:23 – 17:25:00 UTC) and `argus_v1/data/raw/2026-12-26/qgc_2026-12-26 17-26-02.tlog`
@@ -71,6 +75,18 @@
 > (`MIS_TOTAL = 4`); "SmartRTL" is correct and is measured in §5; "open water" is the author's
 > description of the same reservoir basin used all day (§1, `POS`). Quantitative statements come from
 > the `.BIN`/`.tlog`, never from the video.
+>
+> **Timebase (added 2026-12-29, v1.2).** Anchored on the mission start identified by the author:
+> **`00:43` = `17:15:14.0` UTC** (`AUTO` engaged). Hence **`00:00` (video) = `17:14:31.0` UTC**,
+> `UTC = video + 17 min 14.5 s`, and the video column of §3 follows from it. Portugal is on
+> **WET = UTC+0** in December; the anchor is read by eye, so the column is good to about **±2 s**.
+> The ~37 s of footage before the anchor carry the plan upload (17:14:00), the arming that flies both
+> parts (17:14:47, at `[00:16]`) and the operator's positioning in `MANUAL`.
+>
+> *Cross-check available to anyone watching:* the anchor predicts the SmartRTL command at
+> **`[04:12]`** and the arrival at **`[07:53]`**. If those two land where the report says, the
+> footage is uncut and the column is reliable over the whole 10 min; the column therefore does not
+> rest on the single anchor alone.
 >
 > *Video description: none published (author confirmed, 2026-12-29). See Appendix B.*
 
@@ -150,23 +166,23 @@ with the vehicle in `HOLD`, still armed, after a radio failsafe, powered down ra
 
 ### Event Timeline
 
-| Time (UTC) | `t` [s] | Event | Note |
-|---|---|---|---|
-| 17:13:53.7 | 2850.4 | `Throttle disarmed` (end of block #2) | still in `AUTO` from the survey run |
-| 17:14:00.2 | 2856.9 | **`Flight plan received`** — 5 items, **all `NAV_WAYPOINT`**, no RTL | home set to `41.505161 N 8.162564 W`; `ORGN` type 1 updated |
-| 17:14:47.0 | 2903.8 | **`Throttle armed`** — `Warning: Arming Checks Disabled` | `ARMING_SKIPCHK = −1` (C7): **the arm that flies both parts** |
-| 17:15:05.0 | 2921.7 | mode → **`MANUAL`**(0) | 9 s of pilot positioning before handover |
-| 17:15:14.0 | 2930.7 | **`AUTO`**(10) engaged — `Mission: 1 WP` | heading at handover **332°**, i.e. **123° off** the first bearing (95.5°) |
-| 17:16:11.7 | 2988.4 | **`Reached waypoint #1`** | leg 1: 57.7 s, 6.23 m planned, 9.85 m flown |
-| 17:16:55.1 | 3031.8 | **`Reached waypoint #2`** | leg 2: 43.4 s, 7.61 m |
-| 17:17:46.0 | 3082.7 | **`Reached waypoint #3`** | leg 3: 50.9 s, 8.96 m |
-| 17:18:32.6 | 3129.3 | **`Reached waypoint #4` + `Mission Complete`** | leg 4: 46.6 s; mode **remains `AUTO`**, boat coasts to a stop over 0.49 m |
-| 17:18:42.6 | 3139.3 | **`SMART_RTL`**(12) commanded from the GCS — **part B begins** | `Rsn = 2` (GCS); 10.0 s after completion; **no mission item asks for this** |
-| 17:22:23.9 | 3360.7 | **`Reached destination`** — SmartRTL complete | 221.4 s, 42.10 m, final `WpDist` 0.06 m; `HOLD`-style station-keeping follows (1.02 m over 61 s) |
-| 17:23:25.3 | 3422.0 | mode → **`MANUAL`**(0) | operator takes over 61 s after arrival; drives with full stick (§7.5) |
-| 17:24:11.3 | 3468.0 | **`Radio Failsafe`** → **`HOLD`**(4), `Rsn = 25` | RC data last changed at 17:23:53; boat already stopped |
-| 17:24:16.3 | 3473.0 | **`Radio Failsafe Cleared`** | link back after **5.0 s**; **still armed, still in `HOLD`** |
-| 17:25:00.2 | 3517.2 | **end of log** | pack collapses **21.76 → 16.33 V** at 0.15 A over the last two samples ⇒ **powered down while armed** |
+| Time (UTC) | Video | `t` [s] | Event | Note |
+|---|---|---|---|---|
+| 17:13:53.7 | `[-00:37]` | 2850.4 | `Throttle disarmed` (end of block #2) | still in `AUTO` from the survey run |
+| 17:14:00.2 | `[-00:31]` | 2856.9 | **`Flight plan received`** — 5 items, **all `NAV_WAYPOINT`**, no RTL | home set to `41.505161 N 8.162564 W`; `ORGN` type 1 updated |
+| 17:14:47.0 | `[00:16]` | 2903.8 | **`Throttle armed`** — `Warning: Arming Checks Disabled` | `ARMING_SKIPCHK = −1` (C7): **the arm that flies both parts** |
+| 17:15:05.0 | `[00:34]` | 2921.7 | mode → **`MANUAL`**(0) | 9 s of pilot positioning before handover |
+| 17:15:14.0 | `[00:43]` | 2930.7 | **`AUTO`**(10) engaged — `Mission: 1 WP` | heading at handover **332°**, i.e. **123° off** the first bearing (95.5°) — **video anchor** |
+| 17:16:11.7 | `[01:41]` | 2988.4 | **`Reached waypoint #1`** | leg 1: 57.7 s, 6.23 m planned, 9.85 m flown |
+| 17:16:55.1 | `[02:24]` | 3031.8 | **`Reached waypoint #2`** | leg 2: 43.4 s, 7.61 m |
+| 17:17:46.0 | `[03:15]` | 3082.7 | **`Reached waypoint #3`** | leg 3: 50.9 s, 8.96 m |
+| 17:18:32.6 | `[04:02]` | 3129.3 | **`Reached waypoint #4` + `Mission Complete`** | leg 4: 46.6 s; mode **remains `AUTO`**, boat coasts to a stop over 0.49 m |
+| 17:18:42.6 | `[04:12]` | 3139.3 | **`SMART_RTL`**(12) commanded from the GCS — **part B begins** | `Rsn = 2` (GCS); 10.0 s after completion; **no mission item asks for this** |
+| 17:22:23.9 | `[07:53]` | 3360.7 | **`Reached destination`** — SmartRTL complete | 221.4 s, 42.10 m, final `WpDist` 0.06 m; `HOLD`-style station-keeping follows (1.02 m over 61 s) |
+| 17:23:25.3 | `[08:54]` | 3422.0 | mode → **`MANUAL`**(0) | operator takes over 61 s after arrival; drives with full stick (§7.5) |
+| 17:24:11.3 | `[09:40]` | 3468.0 | **`Radio Failsafe`** → **`HOLD`**(4), `Rsn = 25` | RC data last changed at 17:23:53; boat already stopped |
+| 17:24:16.3 | `[09:45]` | 3473.0 | **`Radio Failsafe Cleared`** | link back after **5.0 s**; **still armed, still in `HOLD`** |
+| 17:25:00.2 | `[10:29]` | 3517.2 | **end of log** | pack collapses **21.76 → 16.33 V** at 0.15 A over the last two samples ⇒ **powered down while armed** |
 
 The block inherits the session's single boot: **`t = 0` at 16:26:23.2**, absolute UTC
 `= 2026-12-26 00:00:00 + (1.0000211·t + 59183.221) s` (fit residual σ = 14 ms, n = 17 136).
