@@ -34,6 +34,7 @@ argus_v1/
 │   ├── check.py                     validador: links, tabelas, cobertura de run_id
 │   ├── runs/<run_id>.py             o que é específico do voo: timeline, plano, chaves, figuras
 │   ├── builders/build_<run_id>.py   gera E executa notebooks/<run_id>.ipynb
+│   ├── builders/nbk.py              o plumbing comum: ids estáveis, kernel, sem timings
 │   └── _archive/                    três scripts de uso único, já cumpridos
 │
 ├── metrics/<run_id>.json            os números que os relatórios citam
@@ -73,7 +74,7 @@ Alvos individuais:
 ```bash
 make metrics RUN=2026-12-26_1637   # um JSON + as figuras dessa corrida
 make notebooks                     # reconstrói e re-executa os 5 notebooks
-make clean                         # apaga data/cache (regenera-se do .BIN em ~2 min)
+make clean                         # apaga data/cache (regenera-se do .BIN em ~30 s)
 ```
 
 Os comandos crus por baixo do `make` estão em [`docs/methodology.md`](docs/methodology.md) §8.
@@ -86,7 +87,11 @@ Os comandos crus por baixo do `make` estão em [`docs/methodology.md`](docs/meth
 - **Sem dependência do `cwd`.** Todos os caminhos vêm de `analysis/paths.py`, que os resolve a partir
   da sua própria localização. Qualquer comando corre da raiz e de qualquer outra pasta.
 - **Saídas byte-estáveis.** `make metrics` duas vezes dá JSON idêntico; o refactor de 2026-12-29 foi
-  aceite com **1 026 chaves, 0 divergências** contra a versão anterior.
+  aceite com **1 026 chaves, 0 divergências** contra a versão anterior. `make notebooks` idem: os
+  *ids* das células são um hash do texto (não aleatórios) e os *timings* do nbclient são removidos,
+  por isso reconstruir não suja o `git status`.
+- **A cache é descartável.** `make clean && make metrics` reconstrói `data/cache/` a partir dos `.BIN`
+  em ~30 s (`usvlib.load` chama `build_cache` sozinho quando o CSV falta).
 - **Dados brutos versionados, derivados não.** `data/raw/` está no git (é imutável e é a prova);
   `data/cache/` é regenerável e está no `.gitignore`.
 

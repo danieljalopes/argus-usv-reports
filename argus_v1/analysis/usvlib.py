@@ -17,6 +17,8 @@ microsecond, `_deg` degree, `pct` percent of full scale, `_ms` m/s.
 """
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 
@@ -46,16 +48,41 @@ def session(name: str) -> dict:
     return s
 
 
+# The message types the cache holds: the union of what the 5 runs and their
+# notebooks read. One list, so a cache built by any entry point serves all of them
+# (`make clean` must not be able to leave a half-populated cache behind).
+MSGS = ['POS', 'GPS', 'ATT', 'BAT', 'RCOU', 'RCIN', 'NTUN', 'THR', 'MODE', 'MSG',
+        'VIBE', 'ERR', 'PIDS', 'CMD', 'ORGN', 'POWR', 'PARM', 'PARAM']
+
+
+def build_cache(s: dict, verbose: bool = True):
+    """Parse the session's .BIN into data/cache/<date>/ (idempotent, ~2 min)."""
+    bins = sorted(s['raw'].glob('*.BIN'))
+    if not bins:
+        raise FileNotFoundError(f'nenhum .BIN em {P.rel(s["raw"])}')
+    if verbose:
+        print(f'cache ausente: a analisar {P.rel(bins[0])} ...')
+    return parse(bins[0], s['dir'], MSGS, verbose=verbose)
+
+
 def load(s: dict, name: str) -> pd.DataFrame:
-    """Read one message type from the CSV cache (produced by `parse`)."""
-    return pd.read_csv(s['dir'] / f'{name}.csv')
+    """Read one message type from the CSV cache, building the cache if absent."""
+    csv = s['dir'] / f'{name}.csv'
+    if not csv.exists():
+        build_cache(s)
+    if not csv.exists():
+        raise FileNotFoundError(
+            f'{P.rel(csv)} não existe — a mensagem {name!r} não está no .BIN '
+            f'de {s["cache"]}; ver MSGS em analysis/usvlib.py')
+    return pd.read_csv(csv)
 
 
 def parse(bin_path, out_dir, types, verbose=True):
     """DataFlash `.BIN` -> one CSV per message type, with t = 0 at the first TimeUS.
 
     Kept here (not in a separate script) because the cache layout is a library
-    detail: `python -m usvlib parse <bin> <out>` reproduces what the notebooks use.
+    detail: `make metrics` and the notebooks both go through `build_cache`/`load`,
+    so `make clean && make metrics` regenerates it from data/raw/ alone.
     """
     from pymavlink import mavutil
     out_dir = Path(out_dir)

@@ -43,7 +43,7 @@ a conversão está em `usvlib.SESSIONS` (regressão de `GPS.GWk/GMS`, σ = 13 ms
 Reconstruir do zero:
 
 ```bash
-make clean && make metrics      # ~2 min para 340 MB de .BIN
+make clean && make metrics      # ~30 s para 397 MB de .BIN (medido a 2026-12-29)
 ```
 
 Nada aqui é escrito à mão: se um número dos relatórios mudar, muda em `analysis/` e a cache é

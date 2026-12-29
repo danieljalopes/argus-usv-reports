@@ -10,9 +10,9 @@ import sys
 from pathlib import Path
 
 import nbformat as nbf
-from nbclient import NotebookClient
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # analysis/
+import nbk                                                    # noqa: E402
 import paths as P                                              # noqa: E402
 
 md = nbf.v4.new_markdown_cell
@@ -96,7 +96,8 @@ pd.set_option('display.width', 200); pd.set_option('display.max_columns', 50)
 
 BIN_PATH = 'data/raw/2026-12-26/pixhawk_6c_00000074.BIN'
 CACHE    = 'data/cache/2026-12-26'
-MSGS     = ['POS','GPS','ATT','BAT','RCOU','NTUN','THR','MODE','MSG','VIBE','CMD','ORGN','POWR']
+MSGS = ['POS','GPS','ATT','BAT','RCOU','RCIN','NTUN','THR','MODE','MSG','VIBE',
+        'ERR','PIDS','CMD','ORGN','POWR','PARM','PARAM']   # = usvlib.MSGS
 
 # --- absolute-time anchor: UTC = 2026-12-26 00:00 + (slope*t + offset) s, fit residual ~14 ms
 UTC_SLOPE, UTC_OFF = 1.0000211, 59183.221      # t = 0  ->  16:26:23.2
@@ -1246,20 +1247,4 @@ nb.metadata['kernelspec'] = {'display_name': 'Python 3 (argus_v1 .venv)', 'langu
 nb.metadata['language_info'] = {'name': 'python', 'version': '3.12'}
 
 out = P.NOTEBOOKS / '2026-12-26_1637.ipynb'
-nbf.write(nb, out)
-print('written', out)
-
-# Kernel resolution: 'python3' is the sys-prefix kernelspec installed inside .venv
-# (`uv run python -m ipykernel install --sys-prefix`), so it points at THIS project's
-# interpreter. The resolved path is printed and asserted, so every build is auditable.
-from jupyter_client.kernelspec import KernelSpecManager
-KERNEL = os.environ.get('USV_KERNEL', 'python3')
-_argv0 = KernelSpecManager().get_kernel_spec(KERNEL).argv[0]
-assert os.path.realpath(_argv0) == os.path.realpath(sys.executable), (
-    f"kernel '{KERNEL}' runs {_argv0}, not this venv ({sys.executable})")
-print(f'kernel {KERNEL} -> {_argv0}')
-
-client = NotebookClient(nb, timeout=1800, kernel_name=KERNEL, resources={'metadata': {'path': str(P.ROOT)}})
-client.execute()
-nbf.write(nb, out)
-print('executed', out, 'cells:', len(nb.cells))
+nbk.build_and_execute(nb, out, P.ROOT)      # ids estáveis, kernel do .venv, sem timings

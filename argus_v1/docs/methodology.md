@@ -212,6 +212,9 @@ Notas:
 - Os `analysis/builders/build_<run_id>.py` **sobrescrevem** o notebook respetivo (são a fonte de
   verdade dos notebooks entregues) e executam-no com o `cwd` em `argus_v1/`, para que os caminhos
   dentro das células (`data/raw/…`, `data/cache/…`) sejam os do repositório e não os de quem chamou.
+  O plumbing que os cinco partilham está em `analysis/builders/nbk.py`: aí o *id* de cada célula é um
+  hash do seu texto (e não um hexadecimal aleatório), os *timings* do kernel são removidos e os
+  `stdout` consecutivos são fundidos — sem isso, `make notebooks` produzia sempre um diff novo.
 - `analysis/_archive/` guarda três scripts que já cumpriram: `03_extract_sess.py` (o parse passou a ser
   `usvlib.parse`, invocável como biblioteca) e `add_section_notes.py` / `add_section_analysis.py`
   (aplicados uma vez ao template, idempotentes e já sem efeito).
