@@ -12,16 +12,16 @@
 > (`ModeNum = 4`), not `LOITER`: mode 4 is `HOLD` in the **Rover** enum — `LOITER` is mode 5, and it
 > is the **Copter** name this report originally used. The finding itself, that the observed mode
 > contradicts `FS_ACTION = 2` (RTL), is unchanged. No number in this report changes, and every figure
-> is now reproduced cell by cell in `usv_log_analysis_2026-12-26_1637.ipynb`.
+> is now reproduced cell by cell in `notebooks/2026-12-26_1637.ipynb`.
 
 **Test ID:** `USV-20261226-01` · **Report version:** 1.2 · **Date of issue:** 2026-12-29
 
-> Sources: `argus_v1/26_december_2026/pixhawk_6c_00000074.BIN` (ArduPilot DataFlash, 206.8 MB,
-> 16:26:23 – 17:25:00 UTC) and `argus_v1/26_december_2026/qgc_2026-12-26 17-26-02.tlog`
+> Sources: `argus_v1/data/raw/2026-12-26/pixhawk_6c_00000074.BIN` (ArduPilot DataFlash, 206.8 MB,
+> 16:26:23 – 17:25:00 UTC) and `argus_v1/data/raw/2026-12-26/qgc_2026-12-26 17-26-02.tlog`
 > (QGroundControl telemetry, 16:24:44 – 17:26:02 UTC).
-> Figures: `argus_v1/figures/4wp_1…4wp_6.png` · Metrics: `argus_v1/analysis/metrics_4wp.json`
+> Figures: `argus_v1/figures/2026-12-26_1637/1…6.png` · Metrics: `argus_v1/metrics/2026-12-26_1637.json`
 > (reproducible with `uv run python analysis/metrics.py --run 2026-12-26_1637`).
-> **Analysis notebook:** [`usv_log_analysis_2026-12-26_1637.ipynb`](../usv_log_analysis_2026-12-26_1637.ipynb)
+> **Analysis notebook:** [`notebooks/2026-12-26_1637.ipynb`](../notebooks/2026-12-26_1637.ipynb)
 > — executes top-to-bottom, 41 cells, 6 figures, and reproduces every number in this report from the
 > cached parse of the same `.BIN`.
 > Design data (mass, geometry, CoM, thrust limits): `argus-usv-sim` (Onshape CAD → URDF/SDF,
@@ -45,7 +45,7 @@
 | **Propulsion** | 2× 3-blade propellers Ø **60 mm** on shafts at **y = −0.139 m** (stern), **x = ±0.089 m** from the centreline, **z = −0.134 m**; thrust along +Y; **3.0 N** forward / **2.0 N** reverse per thruster (model command limits) ⇒ **6.0 N installed, T/W ≈ 0.235** |
 | **Mission** | **5 items uploaded** (`CMD`, 16:35:15, `Flight plan received`): home + 4 WPs → **four legs**, 13.57 / 15.10 / 12.19 / 14.52 m, **55.38 m planned**; `WP_RADIUS = 3 m`, `WP_SPEED = 0.18 m/s`, `LOIT_RADIUS = 2 m` |
 | **Log Files** | `pixhawk_6c_00000074.BIN` (206.8 MB, 16:26:23 – 17:25:00) · `qgc_2026-12-26 17-26-02.tlog` (16:24:44 – 17:26:02) |
-| **Analysis notebook** | [`usv_log_analysis_2026-12-26_1637.ipynb`](../usv_log_analysis_2026-12-26_1637.ipynb) — executes top-to-bottom, 41 cells, 6 figures, reproduces every number here |
+| **Analysis notebook** | [`notebooks/2026-12-26_1637.ipynb`](../notebooks/2026-12-26_1637.ipynb) — executes top-to-bottom, 41 cells, 6 figures, reproduces every number here |
 | **Video (YouTube)** | **“Autonomous USV – Four-Waypoint Mission in Open Water \| Current Conditions”** — <https://www.youtube.com/watch?v=rq8Lrq9q8xE> |
 | **Photos / other media** | none found in the workspace |
 
@@ -175,13 +175,13 @@ than in the previous reports.
 
 ## 4. GNC Analysis
 
-![Trajectory](../figures/4wp_1_trajectory.png)
+![Trajectory](../figures/2026-12-26_1637/1_trajectory.png)
 
 *Figure 1 — the four-leg closed loop in the local ENU frame (run A in blue; runs B and C in grey/olive
 as session context). Legs run E → E → NW → SW, so the vehicle flew **four markedly different
 headings** in one mission — which is what makes the current estimate in §6 possible.*
 
-![Cross-track](../figures/4wp_2_cte.png)
+![Cross-track](../figures/2026-12-26_1637/2_cte.png)
 
 *Figure 2 — distance to the active waypoint and cross-track error. The four handovers are the green
 dotted lines; `WpDist` returning to 0 at each of them is the geometric proof of arrival.*
@@ -304,7 +304,7 @@ the mount and re-flying one mission is the cheapest test of that hypothesis.
 | Time with \|Δ\| > 20° | **33.5 %** |
 | Same metric on the 23 Dec log (both runs) | mean −0.9°, sd **9.0°**, \|Δ\| > 20° only **1 %** |
 
-![Heading](../figures/4wp_3_heading_speed.png)
+![Heading](../figures/2026-12-26_1637/3_heading_speed.png)
 
 *Figure 3 — reported heading, GNSS course and LOS bearing (top), speeds (middle), and their difference
 (bottom). The reported heading **ramps away from the course within each leg** and snaps back at the
@@ -354,7 +354,7 @@ quoted there is not.
 
 ## 5. Propulsion, Power and Energy
 
-![PWM](../figures/4wp_4_pwm.png)
+![PWM](../figures/2026-12-26_1637/4_pwm.png)
 
 *Figure 4 — thruster PWM and the differential `C1 − C3`.*
 
@@ -373,7 +373,7 @@ the vehicle**, not a finding: it is the mechanical signature (**C2**) that must 
 any further steering tuning, because a steady yaw bias and an under-damped rate loop are
 indistinguishable in the heading channel — the very channel C1 has just invalidated.
 
-![Power and GNSS](../figures/4wp_5_power_gnss.png)
+![Power and GNSS](../figures/2026-12-26_1637/5_power_gnss.png)
 
 *Figure 5 — pack voltage, current and GNSS quality over the mission.*
 
@@ -442,7 +442,7 @@ same commanded speed. That is a boat pushing against a set that runs **westward*
 through the steady-state relation thrust ∝ (water speed)² gives an equivalent set of
 **≈ 0.008 m/s** (1.04/10.04 × 0.166 / 2).
 
-![Current](../figures/4wp_6_current.png)
+![Current](../figures/2026-12-26_1637/6_current.png)
 
 *Figure 6 — left: mean throttle vs leg bearing over the 12 legs (colour = achieved speed) with the
 first-harmonic fit; right: free-drift vectors of the four quiet windows.*
@@ -630,7 +630,7 @@ them.
 
 ```bash
 cd argus_v1
-uv run python analysis/metrics.py --run 2026-12-26_1637      # metrics_4wp.json + figures/4wp_1..6.png
+uv run python analysis/metrics.py --run 2026-12-26_1637      # metrics/2026-12-26_1637.json + figures/2026-12-26_1637/1..6.png
 ```
 
 Phase constants (boot-relative seconds, read from `MSG`/`MODE`):

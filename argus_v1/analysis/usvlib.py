@@ -9,8 +9,8 @@ now defined exactly once, with its unit in the key or in the docstring.
 
 Two rules, so that the file stays useful:
   * no plotting here  — this module never imports matplotlib;
-  * no paths from the cwd — everything resolves from ROOT, so scripts run from
-    anywhere (`uv run python analysis/metrics.py --run ...`).
+  * no paths from the cwd — `paths.py` resolves everything from ROOT, so
+    scripts run from anywhere (`uv run python analysis/metrics.py --run ...`).
 
 Units are in the key names: `_m` metre, `_s` second, `_wh` watt-hour, `_us`
 microsecond, `_deg` degree, `pct` percent of full scale, `_ms` m/s.
@@ -20,11 +20,9 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from pathlib import Path
+import paths as P
 
-ROOT = Path(__file__).resolve().parents[1]
-FIG = ROOT / 'figures'
-REPORTS = ROOT / 'reports'
+ROOT, FIG, REPORTS, CACHE = P.ROOT, P.FIG, P.REPORTS, P.CACHE
 
 M_PER_DEG = 111_320.0          # local flat-earth scale, good to 0.1 % over 1 km
 
@@ -34,16 +32,17 @@ M_PER_DEG = 111_320.0          # local flat-earth scale, good to 0.1 % over 1 km
 # the FMU clock runs ~2e-5 fast.
 SESSIONS = {
     '2026-12-23': dict(day='2026-12-23', slope=1.000023, off=58159.627, lat=41.5047,
-                       cache='cache_23dec', tlog='23_december_2026', note='sigma 13 ms'),
+                       cache='2026-12-23', tlog='2026-12-23', note='sigma 13 ms'),
     '2026-12-26': dict(day='2026-12-26', slope=1.0000211, off=59183.221, lat=41.5052,
-                       cache='cache_26dec', tlog='26_december_2026', note='sigma 14 ms'),
+                       cache='2026-12-26', tlog='2026-12-26', note='sigma 14 ms'),
 }
 
 
 def session(name: str) -> dict:
     s = dict(SESSIONS[name])
     s['day'] = pd.Timestamp(s['day'])
-    s['dir'] = ROOT / 'analysis' / s['cache']
+    s['dir'] = CACHE / s['cache']        # data/cache/<date>/
+    s['raw'] = P.RAW / s['tlog']          # data/raw/<date>/
     return s
 
 
@@ -385,6 +384,16 @@ def drift_windows(pos, rcou, windows, lat, min_rows=50, min_s=30.0):
                 dir_deg=round(float((np.degrees(np.arctan2(ve, vn)) + 360) % 360), 0),
                 n_windows=len(out), total_s=_r(wts.sum(), 0))
     return out, mean
+
+
+def kept_windows(windows, pos, min_rows=50, min_s=30.0):
+    """The subset of `windows` that `drift_windows` did not drop — same test, one place."""
+    out = []
+    for w in windows:
+        s = pos[(pos.t >= w[0]) & (pos.t <= w[1])]
+        if len(s) >= min_rows and (s.t.iloc[-1] - s.t.iloc[0]) >= min_s:
+            out.append(w)
+    return out
 
 
 def harmonic_fit(df, y, xcol='brg'):

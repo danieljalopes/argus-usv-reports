@@ -3,9 +3,9 @@
 > **Run covered:** 23 December 2026, **armed 16:50:01 → disarmed 16:51:51 UTC** — the "16h50"
 > try-out (single-waypoint `AUTO` approach; mission uploaded 16:49:07, `AUTO` engaged 16:50:14).
 >
-> Sources: `argus_v1/23_december_2026/pixhawk_6c_00000073.BIN` (ArduPilot DataFlash) and
-> `argus_v1/23_december_2026/qgc_2026-12-23 16-59-55.tlog` (QGroundControl telemetry).
-> **Analysis notebook:** [`usv_log_analysis_2026-12-23_1650.ipynb`](../usv_log_analysis_2026-12-23_1650.ipynb)
+> Sources: `argus_v1/data/raw/2026-12-23/pixhawk_6c_00000073.BIN` (ArduPilot DataFlash) and
+> `argus_v1/data/raw/2026-12-23/qgc_2026-12-23 16-59-55.tlog` (QGroundControl telemetry).
+> **Analysis notebook:** [`notebooks/2026-12-23_1650.ipynb`](../notebooks/2026-12-23_1650.ipynb)
 > — the executed notebook for this run (34 cells, 5 figures inline): it reproduces every number
 > below, from the GPS time anchor to the energy integrals.
 
@@ -24,7 +24,7 @@
 | **Hardware Configuration** | Pixhawk 6C `0033002B 32335105 33353537`; **2× differential thrusters (skid-steer)**: `SERVO1_FUNCTION=73` (ThrottleRight), `SERVO3_FUNCTION=74` (ThrottleLeft, **reversed**), PWM 1100–1900 µs / trim 1500 µs, `MOT_PWM_TYPE=0`, `MOT_THR_MAX=50 %`; single u-blox GNSS (ROM SPG 5.10 @ 230400 baud), **no RTK** (`GPS1_MB_TYPE=0`); 6S pack, `BATT_CAPACITY=3300 mAh`; compass motor compensation **disabled** (`COMPASS_PMOT_EN=0`) |
 | **Mass / displacement** | **2.593 kg** all-up incl. pack (CAD inertial; operator "≈ 2.5 kg", 2026-12-29) ⇒ **25.5 N** · **LOA 0.387 m × beam 0.470 m**, draft ≈ 34 mm (design values — Appendix C of the 26 Dec report) |
 | **Log Files** | `pixhawk_6c_00000073.BIN` (139.7 MB, session 16:09:19 – 17:03:14)<br>`qgc_2026-12-23 16-59-55.tlog` (16:42:39 – 16:59:55) |
-| **Analysis notebook** | [`usv_log_analysis_2026-12-23_1650.ipynb`](../usv_log_analysis_2026-12-23_1650.ipynb) — executes top-to-bottom, 34 cells, 5 figures |
+| **Analysis notebook** | [`notebooks/2026-12-23_1650.ipynb`](../notebooks/2026-12-23_1650.ipynb) — executes top-to-bottom, 34 cells, 5 figures |
 | **Video (YouTube)** | **“Autonomous USV – First Successful Waypoint Navigation Test”** — <https://youtu.be/m2_xMYtwEAM> |
 | **Photos / other media** | none found in the workspace |
 
@@ -117,7 +117,7 @@ official acceptance thresholds.*
 
 ### 4.1 Trajectory and Tracking
 
-![Trajectory](../figures/fig1_trajectory.png)
+![Trajectory](../figures/2026-12-23_1650/1_trajectory.png)
 
 *Figure 1 — (A) all five manoeuvre blocks of the 16:09–17:03 session, for scale; (B) the 16:50 try-out.*
 
@@ -149,11 +149,11 @@ official acceptance thresholds.*
 | Yaw rate | RMS **5.71 °/s** \| max **22.2 °/s** |
 | Note | `ATT.DesYaw` is **not populated** in Rover `AUTO` (L1 outputs lateral acceleration, not a desired heading), so heading error is referenced to `NTUN.WpBrg`. `NTUN.Yaw` is in centi-degrees. |
 
-![Waypoint range and cross-track error](../figures/fig2_xtrack.png)
+![Waypoint range and cross-track error](../figures/2026-12-23_1650/2_xtrack.png)
 
 *Figure 2 — waypoint range and cross-track error. Green band = mission phase.*
 
-![Heading and speed](../figures/fig3_heading_speed.png)
+![Heading and speed](../figures/2026-12-23_1650/3_heading_speed.png)
 
 *Figure 3 — heading vs. bearing, heading error, commanded vs. estimated speed.*
 
@@ -174,7 +174,7 @@ official acceptance thresholds.*
 
 ### 4.2 Controller and Actuator Performance
 
-![Actuator commands](../figures/fig4_actuators.png)
+![Actuator commands](../figures/2026-12-23_1650/4_actuators.png)
 
 *Figure 4 — thruster PWM (C1 = right, C3 = left) and the differential command C1 − C3.*
 
@@ -361,7 +361,7 @@ official acceptance thresholds.*
       precisely because there is no wind/current sensor — add a shore anemometer or log a
       wind estimate.
 * [ ] **\[Low Priority\]** Automate the report: `analysis/metrics.py --run 2026-12-23_1650` regenerates every
-      number (`analysis/metrics_1650.json`) and figure from the cached extraction.
+      number (`metrics/2026-12-23_1650.json`) and figure from the cached extraction.
 
 ---
 
@@ -433,6 +433,6 @@ assessment.
 * **Clean run.** The 111 s run window contains no failsafe, no `ERR` subsystem event, no mode
   change other than the operator's `AUTO` selection, and RC inputs fixed at 1500 µs → a clean
   autonomous dataset.
-* **Reproduction.** `analysis/metrics.py --run 2026-12-23_1650` → `analysis/metrics_1650.json` + `figures/*.png`;
-  input cache built by `analysis/03_extract_sess.py` → `analysis/cache_23dec/`; notebook
-  [`usv_log_analysis_2026-12-23_1650.ipynb`](../usv_log_analysis_2026-12-23_1650.ipynb) reproduces the analysis interactively.
+* **Reproduction.** `analysis/metrics.py --run 2026-12-23_1650` → `metrics/2026-12-23_1650.json` + `figures/2026-12-23_1650/*.png`;
+  input cache built by `analysis/_archive/03_extract_sess.py` → `data/cache/2026-12-23/`; notebook
+  [`notebooks/2026-12-23_1650.ipynb`](../notebooks/2026-12-23_1650.ipynb) reproduces the analysis interactively.

@@ -2,15 +2,15 @@
 
 **Test ID:** `USV-20261226-03` · **Report version:** 1.0 · **Date of issue:** 2026-12-29
 
-> Sources: `argus_v1/26_december_2026/pixhawk_6c_00000074.BIN` (ArduPilot DataFlash, 206.8 MB,
-> 16:26:23 – 17:25:00 UTC) and `argus_v1/26_december_2026/qgc_2026-12-26 17-26-02.tlog`
+> Sources: `argus_v1/data/raw/2026-12-26/pixhawk_6c_00000074.BIN` (ArduPilot DataFlash, 206.8 MB,
+> 16:26:23 – 17:25:00 UTC) and `argus_v1/data/raw/2026-12-26/qgc_2026-12-26 17-26-02.tlog`
 > (QGroundControl telemetry, 16:24:44 – 17:26:02 UTC). This report covers **session block #3** of that
 > log — the last flight of the day. Block #1 (16:37, four-waypoint) is `USV-20261226-01` and block #2
 > (17:02, survey) is `USV-20261226-02`.
-> Figures: `argus_v1/figures/17h14_1…17h14_5.png` · Metrics: `argus_v1/analysis/metrics_smartrtl.json`
+> Figures: `argus_v1/figures/2026-12-26_1714/1…5.png` · Metrics: `argus_v1/metrics/2026-12-26_1714.json`
 > (reproducible with `uv run python analysis/metrics.py --run 2026-12-26_1714`).
 > Design data (mass, geometry, CoM, thrust limits): `argus-usv-sim` (Onshape CAD → URDF/SDF, Gazebo).
-> **Analysis notebook:** [`usv_log_analysis_2026-12-26_1714.ipynb`](../usv_log_analysis_2026-12-26_1714.ipynb)
+> **Analysis notebook:** [`notebooks/2026-12-26_1714.ipynb`](../notebooks/2026-12-26_1714.ipynb)
 > — the executed notebook for this run (41 cells, 5 figures inline, **both parts A and B**): it
 > reproduces every number below, from the ten phase constants to the C2 differential law.
 
@@ -33,7 +33,7 @@
 | **Propulsion** | 2× 3-blade propellers Ø **60 mm** at **x = ±0.089 m**, **y = −0.139 m**; thrust along +Y; **3.0 N** forward / **2.0 N** reverse per thruster ⇒ **6.0 N installed, T/W ≈ 0.235** |
 | **Mission** | **5 items uploaded** (17:14:00.2, `Flight plan received`, `MIS_TOTAL = 4`; sequence 0 is the home slot QGroundControl always writes and is **not** a mission item): `NAV_WAYPOINT` × 4 — **all four are plain waypoints, and there is no `NAV_RETURN_TO_LAUNCH` item**. Legs **6.23 / 7.61 / 8.96 / 6.71 m = 29.51 m planned**; closed loop home → item 4 = 17.56 m. `WP_RADIUS = 3 m`, `WP_SPEED = 0.18 m/s`, `TURN_RADIUS = 0.9 m`, `LOIT_RADIUS = 2 m` |
 | **Log Files** | `pixhawk_6c_00000074.BIN` (206.8 MB, 16:26:23 – 17:25:00) · `qgc_2026-12-26 17-26-02.tlog` (16:24:44 – 17:26:02) |
-| **Analysis notebook** | [`usv_log_analysis_2026-12-26_1714.ipynb`](../usv_log_analysis_2026-12-26_1714.ipynb) — executes top-to-bottom, 41 cells, 5 figures, parts A + B |
+| **Analysis notebook** | [`notebooks/2026-12-26_1714.ipynb`](../notebooks/2026-12-26_1714.ipynb) — executes top-to-bottom, 41 cells, 5 figures, parts A + B |
 | **Video (YouTube)** | **“Autonomous USV – 4-Waypoint Mission with SmartRTL \| Open Water Test”** — <https://www.youtube.com/watch?v=8AZxJsH2ujw> |
 | **Photos / other media** | none found in the workspace |
 
@@ -160,7 +160,7 @@ The block inherits the session's single boot: **`t = 0` at 16:26:23.2**, absolut
 
 ### 4.1 Trajectory and tracking
 
-![Trajectory](../figures/17h14_1_trajectory.png)
+![Trajectory](../figures/2026-12-26_1714/1_trajectory.png)
 
 *Figure 1 — part A (blue, 4 legs) and part B (green, SmartRTL retrace), with the planned items
 (black squares) and the 17:02 survey run for context (grey). Note that the return track folds back
@@ -201,7 +201,7 @@ independent measure and it is good: **0.086 m RMS** on the cleanest leg.*
 
 ### 4.2 Controller and actuators
 
-![Guidance](../figures/17h14_3_guidance.png)
+![Guidance](../figures/2026-12-26_1714/3_guidance.png)
 
 *Figure 2 — cross-track, reported heading against GNSS course, and speed for part A. The heading trace
 is the noisiest signal in the plot and the CTE trace the cleanest — the visual form of C1.*
@@ -268,7 +268,7 @@ over. The log cannot confirm intent; the video can.
 
 ### 5.2 Retrace fidelity — the measurement that matters
 
-![Retrace](../figures/17h14_2_smartrtl.png)
+![Retrace](../figures/2026-12-26_1714/2_smartrtl.png)
 
 *Figure 3 — left: the return track (colour = time) laid over the outbound track. Right: distance from
 each return sample to the nearest outbound sample.*
@@ -363,7 +363,7 @@ work in §9.5 follows from this.
 
 ## 7. Power, Propulsion and Reliability
 
-![Power](../figures/17h14_4_power.png)
+![Power](../figures/2026-12-26_1714/4_power.png)
 
 *Figure 4 — thrusters, differential and the pack, from arming to the radio failsafe. The AUTO window
 (blue dotted), SmartRTL (green) and the manual burst (orange) are marked.*
@@ -449,7 +449,7 @@ Between 17:23:25 and 17:24:11 the operator drove with the sticks. Two observatio
 
 ### 7.6 Health
 
-![Health](../figures/17h14_5_health.png)
+![Health](../figures/2026-12-26_1714/5_health.png)
 
 *Figure 5 — GNSS quality, vibration and attitude across the block. Note the roll/pitch collapse at the
 right-hand edge: after the radio failsafe the attitude **steps** between plateaus — the Pixhawk was
@@ -610,15 +610,15 @@ the only unattractive number in part A.
 ## Appendix A — Reproducibility
 
 ```bash
-cd argus_v1/analysis
-uv run python analysis/metrics.py --run 2026-12-26_1714     # writes metrics_smartrtl.json + ../figures/17h14_*.png
+cd argus_v1
+uv run python analysis/metrics.py --run 2026-12-26_1714     # writes metrics/2026-12-26_1714.json + figures/2026-12-26_1714/*.png
 ```
 
 Everything in this report is derived from `pixhawk_6c_00000074.BIN` and
 `qgc_2026-12-26 17-26-02.tlog`. The absolute UTC base is
 `UTC = 2026-12-26 00:00:00 + (1.0000211·t + 59183.221) s` (least-squares fit of `GPS.GWk/GMS` against
 boot-relative `TimeUS`, residual σ = 14 ms, n = 17 136). Message CSVs are cached in
-`analysis/cache_26dec/` (`PARM.csv`, not `PARAM.csv`, in this cache).
+`data/cache/2026-12-26/` (`PARM.csv`, not `PARAM.csv`, in this cache).
 
 Phase constants used throughout: `T_AUTO = 2930.74`, `T_WP1…T_WP4 = 2988.42 / 3031.78 / 3082.68 /
 3129.28`, `T_SRTL = 3139.30`, `T_DEST = 3360.66`, `T_MAN = 3421.98`, `T_HOLD = 3467.96`.

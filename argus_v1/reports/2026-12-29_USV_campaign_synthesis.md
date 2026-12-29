@@ -5,7 +5,7 @@
 
 > **What this document is.** A cross-report analysis of the five run reports listed below. It does
 > not re-parse the logs: every number here is either taken from a report, or computed from that
-> report's `analysis/metrics_*.json` (− arithmetic noted in §2 and §3). Its purpose is to state
+> report's `metrics/<run_id>.json` (− arithmetic noted in §2 and §3). Its purpose is to state
 > what the campaign as a *whole* establishes, which is different from the sum of five verdicts,
 > because the same defects and the same strong results recur in all five.
 >
@@ -19,11 +19,11 @@
 
 | # | Report | Test ID | Flight | Notebook |
 |---|---|---|---|---|
-| 1 | [`2026-12-23_1650_USV_tryout_report.md`](2026-12-23_1650_USV_tryout_report.md) | `USV-20261223-01` | 1 WP `AUTO` | [`usv_log_analysis_2026-12-23_1650.ipynb`](../usv_log_analysis_2026-12-23_1650.ipynb) |
-| 2 | [`2026-12-23_1654_USV_3waypoint_report.md`](2026-12-23_1654_USV_3waypoint_report.md) | `USV-20261223-02` | 3 WP `AUTO` | [`usv_log_analysis_2026-12-23_1654.ipynb`](../usv_log_analysis_2026-12-23_1654.ipynb) |
-| 3 | [`2026-12-26_1637_USV_4waypoint_report.md`](2026-12-26_1637_USV_4waypoint_report.md) | `USV-20261226-01` | 4 WP closed loop | [`usv_log_analysis_2026-12-26_1637.ipynb`](../usv_log_analysis_2026-12-26_1637.ipynb) |
-| 4 | [`2026-12-26_1702_USV_survey_report.md`](2026-12-26_1702_USV_survey_report.md) | `USV-20261226-02` | 9-item survey + RTL | [`usv_log_analysis_2026-12-26_1702.ipynb`](../usv_log_analysis_2026-12-26_1702.ipynb) |
-| 5 | [`2026-12-26_1714_USV_smartrtl_report.md`](2026-12-26_1714_USV_smartrtl_report.md) | `USV-20261226-03` | 4 WP + `SMART_RTL` | [`usv_log_analysis_2026-12-26_1714.ipynb`](../usv_log_analysis_2026-12-26_1714.ipynb) |
+| 1 | [`2026-12-23_1650_USV_tryout_report.md`](2026-12-23_1650_USV_tryout_report.md) | `USV-20261223-01` | 1 WP `AUTO` | [`notebooks/2026-12-23_1650.ipynb`](../notebooks/2026-12-23_1650.ipynb) |
+| 2 | [`2026-12-23_1654_USV_3waypoint_report.md`](2026-12-23_1654_USV_3waypoint_report.md) | `USV-20261223-02` | 3 WP `AUTO` | [`notebooks/2026-12-23_1654.ipynb`](../notebooks/2026-12-23_1654.ipynb) |
+| 3 | [`2026-12-26_1637_USV_4waypoint_report.md`](2026-12-26_1637_USV_4waypoint_report.md) | `USV-20261226-01` | 4 WP closed loop | [`notebooks/2026-12-26_1637.ipynb`](../notebooks/2026-12-26_1637.ipynb) |
+| 4 | [`2026-12-26_1702_USV_survey_report.md`](2026-12-26_1702_USV_survey_report.md) | `USV-20261226-02` | 9-item survey + RTL | [`notebooks/2026-12-26_1702.ipynb`](../notebooks/2026-12-26_1702.ipynb) |
+| 5 | [`2026-12-26_1714_USV_smartrtl_report.md`](2026-12-26_1714_USV_smartrtl_report.md) | `USV-20261226-03` | 4 WP + `SMART_RTL` | [`notebooks/2026-12-26_1714.ipynb`](../notebooks/2026-12-26_1714.ipynb) |
 
 One site (Barragem da Queimadela, 391 m AMSL), one hull, one firmware (`ArduRover V4.7.3
 d9c5097c`), and — verified by a 940-parameter diff — **one parameter set for both days**.
@@ -343,12 +343,12 @@ question about what happened.
 |---|---|---|
 | Armed durations | 110.8 / 230.4 / 340.6 / 403.2 / 564.2 s | each report §1; `metrics_*.json` `run.*` |
 | CTE RMS (mission) | 0.240 / 0.218 / 0.174 / 0.174 / 0.210 m | `metrics_*.json` `run.cte_rms*` |
-| CTE cruise-only, per leg | 0.050–0.124 m RMS (`cte_rms_c`); 0.03–0.35 m mid-leg (`cte_mid`, 17:15) | `metrics_4wp.json`, `metrics_17h02.json`, `metrics_smartrtl.json` |
+| CTE cruise-only, per leg | 0.050–0.124 m RMS (`cte_rms_c`); 0.03–0.35 m mid-leg (`cte_mid`, 17:15) | `metrics/2026-12-26_1637.json`, `metrics/2026-12-26_1702.json`, `metrics/2026-12-26_1714.json` |
 | Differential mean | +67.4 / +71.7 / +70.5 / +74.9 / +74.9 / +63.9 µs | `metrics_*.json` `run.diff_mean*` |
-| Differential law | 8.05 µs/% , R² 0.99996, 8 legs | `metrics_smartrtl.json` `thruster_fit` |
+| Differential law | 8.05 µs/% , R² 0.99996, 8 legs | `metrics/2026-12-26_1714.json` `thruster_fit` |
 | Energy | 0.175 / 0.323 / 0.355 / 0.341 / 0.217 + 0.238 Wh | `metrics_*.json` `run.energy_wh`, `power.a/b.wh` |
 | Wh/km | 15.5 / 7.1 / 5.4 / 4.1 / 5.4 / 5.7 | energy ÷ flown distance (computed here) |
 | Source resistance (C3) | 0.170 / 0.174 Ω | report 5 §7.2 |
 | Attitude offset | +4.0° → +11.65° roll | reports 3 §4.2, 5 §7.6 |
-| SmartRTL retrace | 0.29 m mean, 1.83 m max, 1.94 m / 0.33 m termination | `metrics_smartrtl.json` `srtl` |
+| SmartRTL retrace | 0.29 m mean, 1.83 m max, 1.94 m / 0.33 m termination | `metrics/2026-12-26_1714.json` `srtl` |
 | Anomaly IDs | 32 numbered → 18 distinct | §7 of each report |

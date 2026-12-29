@@ -9,13 +9,13 @@
 > the 210.4 s *mission* window flew **43.92 m** (legs 13.53 / 11.34 / 19.05 m), so path/plan is
 > **1.28×**, not 1.32×. (3) **B7 is withdrawn and replaced**: every leg ends **0.02–0.17 m** from its
 > waypoint, so `WP_RADIUS` is not the acceptance criterion. No other result changes; all three
-> corrections are reproduced cell by cell in `usv_log_analysis_2026-12-23_1654.ipynb`.
+> corrections are reproduced cell by cell in `notebooks/2026-12-23_1654.ipynb`.
 
-> Sources: `argus_v1/23_december_2026/pixhawk_6c_00000073.BIN` (ArduPilot DataFlash) and
-> `argus_v1/23_december_2026/qgc_2026-12-23 16-59-55.tlog` (QGroundControl telemetry).
-> Figures: `argus_v1/figures/3wp_1…3wp_5.png` · Metrics: `argus_v1/analysis/metrics_3wp.json`
+> Sources: `argus_v1/data/raw/2026-12-23/pixhawk_6c_00000073.BIN` (ArduPilot DataFlash) and
+> `argus_v1/data/raw/2026-12-23/qgc_2026-12-23 16-59-55.tlog` (QGroundControl telemetry).
+> Figures: `argus_v1/figures/2026-12-23_1654/1…5.png` · Metrics: `argus_v1/metrics/2026-12-23_1654.json`
 > (reproducible with `uv run python analysis/metrics.py --run 2026-12-23_1654`).
-> **Analysis notebook:** [`usv_log_analysis_2026-12-23_1654.ipynb`](../usv_log_analysis_2026-12-23_1654.ipynb)
+> **Analysis notebook:** [`notebooks/2026-12-23_1654.ipynb`](../notebooks/2026-12-23_1654.ipynb)
 > — executes top-to-bottom, 37 cells, 5 figures, and reproduces every number in this report from the
 > cached parse of the same `.BIN`.
 
@@ -35,7 +35,7 @@
 | **Mass / displacement** | **2.593 kg** all-up incl. pack (CAD inertial; operator "≈ 2.5 kg", 2026-12-29) ⇒ **25.5 N** · **LOA 0.387 m × beam 0.470 m**, draft ≈ 34 mm, 4 float tubes Ø90×297 mm (design values — Appendix C of the 26 Dec report) |
 | **Mission** | **4 items announced at 16:52:52** (`MSG` `Flight plan received`; the `CMD` rows that carry the coordinates are written at 16:53:44.3): home + WP1, WP2, WP3. Three legs, **34.19 m** of planned path, `WP_RADIUS = 3 m`, `WP_SPEED = 0.18 m/s`, `LOIT_RADIUS = 2 m` |
 | **Log Files** | `pixhawk_6c_00000073.BIN` (139.7 MB, 16:09:19 – 17:03:14) · `qgc_2026-12-23 16-59-55.tlog` (16:42:39 – 16:59:55) |
-| **Analysis notebook** | [`usv_log_analysis_2026-12-23_1654.ipynb`](../usv_log_analysis_2026-12-23_1654.ipynb) — executes top-to-bottom, 37 cells, 5 figures, reproduces every number here |
+| **Analysis notebook** | [`notebooks/2026-12-23_1654.ipynb`](../notebooks/2026-12-23_1654.ipynb) — executes top-to-bottom, 37 cells, 5 figures, reproduces every number here |
 | **Video (YouTube)** | **“Autonomous USV – Successful Three-Waypoint Mission”** — <https://www.youtube.com/watch?v=6yVbjQYW9pE> |
 | **Photos / other media** | none found in the workspace |
 
@@ -129,19 +129,19 @@ GNC stack is *repeatable across legs*, which is the prerequisite for tuning it.
 
 ## 4. GNC Analysis
 
-![Trajectory](../figures/3wp_1_trajectory.png)
+![Trajectory](../figures/2026-12-23_1654/1_trajectory.png)
 
 *Figure 1 — the three-leg mission in the local ENU frame. Legs 1→2→3 form a shallow triangle:
 11.2 m, 8.4 m and 14.5 m of planned straight line, flown as **43.92 m of actual path** inside the
 210.4 s mission window (**45.33 m** over the full 230.4 s armed window) — the excess is the two
 corners plus the approach curve, not wandering.*
 
-![Cross-track](../figures/3wp_2_cte.png)
+![Cross-track](../figures/2026-12-23_1654/2_cte.png)
 
 *Figure 2 — distance to the active waypoint and cross-track error. The vertical dotted lines mark
 the WP handovers; `WpDist` reaching 0 at each of them is the geometric proof of arrival.*
 
-![Heading and speed](../figures/3wp_3_heading_speed.png)
+![Heading and speed](../figures/2026-12-23_1654/3_heading_speed.png)
 
 *Figure 3 — heading against the line-of-sight bearing to the **active** waypoint, and speed.*
 
@@ -192,7 +192,7 @@ not a mechanical change.
 
 ## 5. Propulsion, Power and Energy
 
-![PWM](../figures/3wp_4_pwm.png)
+![PWM](../figures/2026-12-23_1654/4_pwm.png)
 
 *Figure 4 — thruster PWM and the differential `C1 − C3`.*
 
@@ -209,7 +209,7 @@ across two runs and three legs: it is a thrust/drag asymmetry (or a yaw bias), n
 the mechanical counterpart of the heading bias (B2). Authority used is still only ~26 %, so the
 vehicle is nowhere near saturation: every observed defect is tunable in software.
 
-![Power and GNSS](../figures/3wp_5_power_gnss.png)
+![Power and GNSS](../figures/2026-12-23_1654/5_power_gnss.png)
 
 *Figure 5 — pack voltage, current and GNSS quality over the mission.*
 
@@ -387,7 +387,7 @@ rather than in guidance performance.
 
 ```bash
 cd argus_v1
-uv run python analysis/metrics.py --run 2026-12-23_1654      # metrics_3wp.json + figures/3wp_1..5.png
+uv run python analysis/metrics.py --run 2026-12-23_1654      # metrics/2026-12-23_1654.json + figures/2026-12-23_1654/1..5.png
 ```
 
 Phase constants are read from `MSG` (`T_ARM = 2704.780`, `T_AUTO = 2724.820`, `T_WP1 = 2793.660`,

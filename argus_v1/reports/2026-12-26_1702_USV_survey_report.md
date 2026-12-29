@@ -9,15 +9,15 @@
 
 **Test ID:** `USV-20261226-02` · **Report version:** 1.1 · **Date of issue:** 2026-12-29
 
-> Sources: `argus_v1/26_december_2026/pixhawk_6c_00000074.BIN` (ArduPilot DataFlash, 206.8 MB,
-> 16:26:23 – 17:25:00 UTC) and `argus_v1/26_december_2026/qgc_2026-12-26 17-26-02.tlog`
+> Sources: `argus_v1/data/raw/2026-12-26/pixhawk_6c_00000074.BIN` (ArduPilot DataFlash, 206.8 MB,
+> 16:26:23 – 17:25:00 UTC) and `argus_v1/data/raw/2026-12-26/qgc_2026-12-26 17-26-02.tlog`
 > (QGroundControl telemetry, 16:24:44 – 17:26:02 UTC). This report covers **session block #2** of that
 > log (AUTO engaged 17:02:35); block #1 (16:37, four-waypoint) is `USV-20261226-01` and block #3
 > (17:15) is `USV-20261226-03` in the companion report.
-> Figures: `argus_v1/figures/17h02_1…17h02_5.png` · Metrics: `argus_v1/analysis/metrics_17h02.json`
+> Figures: `argus_v1/figures/2026-12-26_1702/1…5.png` · Metrics: `argus_v1/metrics/2026-12-26_1702.json`
 > (reproducible with `uv run python analysis/metrics.py --run 2026-12-26_1702`).
 > Design data (mass, geometry, CoM, thrust limits): `argus-usv-sim` (Onshape CAD → URDF/SDF, Gazebo).
-> **Analysis notebook:** [`usv_log_analysis_2026-12-26_1702.ipynb`](../usv_log_analysis_2026-12-26_1702.ipynb)
+> **Analysis notebook:** [`notebooks/2026-12-26_1702.ipynb`](../notebooks/2026-12-26_1702.ipynb)
 > — the executed notebook for this run (41 cells, 5 figures inline): it reproduces every number
 > below, including the payload audit (D1–D3) and the ambient-current bound.
 
@@ -40,7 +40,7 @@
 | **Propulsion** | 2× 3-blade propellers Ø **60 mm** at **x = ±0.089 m**, **y = −0.139 m**; thrust along +Y; **3.0 N** forward / **2.0 N** reverse per thruster (model command limits) ⇒ **6.0 N installed, T/W ≈ 0.235** |
 | **Mission** | **9 items uploaded** (17:02:20, `Flight plan received`, `MIS_TOTAL = 9`; sequence 0 is the home slot QGroundControl always writes, sequence 1 is the first item counted below): `NAV_TAKEOFF` (at home) · WP · WP · `CAM_TRIGG_DIST 10 m` · WP · `CAM_TRIGG_DIST 0 m` · WP · `NAV_RETURN_TO_LAUNCH` ⇒ **4 legs, 29.37 / 10.06 / 7.78 / 10.06 m = 57.25 m planned**; `WP_RADIUS = 3 m`, `WP_SPEED = 0.18 m/s`, `LOIT_RADIUS = 2 m` |
 | **Log Files** | `pixhawk_6c_00000074.BIN` (206.8 MB, 16:26:23 – 17:25:00) · `qgc_2026-12-26 17-26-02.tlog` (16:24:44 – 17:26:02) |
-| **Analysis notebook** | [`usv_log_analysis_2026-12-26_1702.ipynb`](../usv_log_analysis_2026-12-26_1702.ipynb) — executes top-to-bottom, 41 cells, 5 figures |
+| **Analysis notebook** | [`notebooks/2026-12-26_1702.ipynb`](../notebooks/2026-12-26_1702.ipynb) — executes top-to-bottom, 41 cells, 5 figures |
 | **Video (YouTube)** | **“Autonomous USV – Survey Mission in Open Water \| Current Conditions”** — <https://www.youtube.com/watch?v=5DKqNXcfxIc> |
 | **Photos / other media** | none found in the workspace — **and none produced by the vehicle** (§5) |
 
@@ -139,7 +139,7 @@ the two missions (a single boot for the whole log, `t = 0` at **16:26:23.2**).
 
 ### 4.1 Trajectory and tracking
 
-![Trajectory](../figures/17h02_1_trajectory.png)
+![Trajectory](../figures/2026-12-26_1702/1_trajectory.png)
 
 *Figure 1 — the survey run (blue, four `AUTO` legs) with the automatic return (red dashed) and the
 neighbouring runs of the same session (grey 16:37, olive 17:15).*
@@ -202,7 +202,7 @@ straps. Nothing in this section depends on it.
 
 ### 4.3 Heading channel — anomaly C1, worse here than in the earlier run
 
-![Guidance](../figures/17h02_3_guidance.png)
+![Guidance](../figures/2026-12-26_1702/3_guidance.png)
 
 *Figure 3 — cross-track error (top), reported heading vs GNSS course (middle), speeds (bottom).
 Waypoint handovers are the dotted vertical lines.*
@@ -234,7 +234,7 @@ consistent and only the reported heading wandered. Two consequences:
 
 This is the section that decides whether the title of the video is earned.
 
-![Survey geometry](../figures/17h02_2_survey_geometry.png)
+![Survey geometry](../figures/2026-12-26_1702/2_survey_geometry.png)
 
 *Figure 2 — the uploaded items and the single leg on which camera triggering was armed (green).*
 
@@ -318,7 +318,7 @@ because 1 cm/s over 300 s is 3 m of platform displacement, which is larger than 
 
 ## 7. Power, Propulsion and Reliability
 
-![Power](../figures/17h02_4_power.png)
+![Power](../figures/2026-12-26_1702/4_power.png)
 
 *Figure 4 — PWM, differential `C1 − C3` and the pack.*
 
@@ -465,14 +465,14 @@ wrong by an unknown factor.
 
 ```bash
 cd argus_v1
-uv run python analysis/metrics.py --run 2026-12-26_1702     # writes analysis/metrics_17h02.json + figures/17h02_*.png
+uv run python analysis/metrics.py --run 2026-12-26_1702     # writes metrics/2026-12-26_1702.json + figures/2026-12-26_1702/*.png
 ```
 
 Everything in this report is derived from `pixhawk_6c_00000074.BIN` and
 `qgc_2026-12-26 17-26-02.tlog`. The absolute UTC base is
 `UTC = 2026-12-26 00:00:00 + (1.0000211·t + 59183.221) s` (least-squares fit of `GPS.GWk/GMS` against
 boot-relative `TimeUS`, residual σ = 14 ms, n = 17 136). Message CSVs are cached in
-`analysis/cache_26dec/` for fast iteration.
+`data/cache/2026-12-26/` for fast iteration.
 
 ## Appendix B — Video description
 
