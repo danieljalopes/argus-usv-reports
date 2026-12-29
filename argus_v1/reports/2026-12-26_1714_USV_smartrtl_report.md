@@ -2,26 +2,27 @@
 
 **Test ID:** `USV-20261226-03` · **Report version:** 1.2 · **Date of issue:** 2026-12-29
 
-> **Erratum (versão 1.1, 2026-12-29) — duas correções, nenhum resultado invertido.**
+> **Erratum (versions 1.1 and 1.2, 2026-12-29) — corrections, not one result reversed.**
 >
-> **(a) O ×1.37 foi retirado; o rácio honesto é ×1.14.** O `path_len` soma |Δposição| a 50 Hz e
-> portanto soma também o ruído de posição: neste traço lento (0.17 m/s, passos de 3 mm entre
-> amostras) isso vale **+6.57 m, 19 %**. O integral da velocidade GNSS (Doppler), que não tem esse
-> viés, dá **33.75 m contra 29.51 m planificados ⇒ ×1.14**. O que sobra é o arco de entrada nas
-> curvas, não erro de seguimento — a perna 2, a única sem inversão de rumo, dá **×0.99**.
+> **(a) The ×1.37 was withdrawn; the honest ratio is ×1.14.** `path_len` sums |Δposition| at 50 Hz and
+> therefore also sums the position noise: on this slow track (0.17 m/s, 3 mm steps between samples)
+> that is worth **+6.57 m, 19 %**. The integral of the GNSS (Doppler) speed, which has no such bias,
+> gives **33.75 m against 29.51 m planned ⇒ ×1.14**. What remains is the entry arc through the
+> corners, not tracking error — leg 2, the only one without a reversal of heading, gives **×0.99**.
 >
-> **(b) `WP_RADIUS = 3 m` não é o critério operativo (E1 retirado).** Em todas as sete missões da
-> campanha o firmware declara chegada a **0.03–0.21 m** do ponto, e o desvio máximo para além do
-> waypoint aqui é **0.09 m**: o raio de 3 m nunca chega a ser usado, e a ação "apertar `WP_RADIUS`"
-> foi retirada. Mantém-se uma incoerência de configuração sem efeito observado.
+> **(b) `WP_RADIUS = 3 m` is not the operative criterion (E1 withdrawn).** In all seven missions of
+> the campaign the firmware declares arrival at **0.03–0.21 m** from the point, and the maximum
+> overshoot past the waypoint here is **0.09 m**: the 3 m radius is never used, and the action
+> "tighten `WP_RADIUS`" has been withdrawn. A configuration inconsistency with no observed effect
+> remains.
 >
-> **(c) Nomenclatura.** Os failsafes de rádio produziram **`HOLD`** (`ModeNum = 4`), não `LOITER`:
-> no enum do **Rover** o modo 4 é `HOLD` — `LOITER` é o nome **Copter** do modo 5. A conclusão (o
-> comportamento observado contradiz `FS_ACTION = 2`) não muda.
+> **(c) Nomenclature.** The radio failsafes produced **`HOLD`** (`ModeNum = 4`), not `LOITER`:
+> in the **Rover** enum mode 4 is `HOLD` — `LOITER` is the **Copter** name for mode 5. The conclusion
+> (the observed behaviour contradicts `FS_ACTION = 2`) is unchanged.
 >
-> **(d) Versão 1.2 — coluna de vídeo.** A cronologia do §3 ganha a coluna `[mm:ss]`, ancorada no
-> arranque da missão (`00:43` = 17:15:14.0 UTC). Nenhum número é recalculado; a coluna serve para
-> encontrar o momento na gravação e é verificável por quem vir o vídeo (§1, nota de timebase).
+> **(d) Version 1.2 — video column.** The §3 timeline gains a `[mm:ss]` column, anchored on the
+> mission start (`00:43` = 17:15:14.0 UTC). No number is recalculated; the column exists to find the
+> moment in the footage and is verifiable by anyone watching the video (§1, timebase note).
 
 > Sources: `argus_v1/data/raw/2026-12-26/pixhawk_6c_00000074.BIN` (ArduPilot DataFlash, 206.8 MB,
 > 16:26:23 – 17:25:00 UTC) and `argus_v1/data/raw/2026-12-26/qgc_2026-12-26 17-26-02.tlog`
@@ -563,7 +564,7 @@ of this log carries no genuine hull-attitude or ambient-set information (see als
 | # | Action | Area | Priority | Exit criterion |
 |---|---|---|---|---|
 | 1 | **Re-seat the Pixhawk** square on a flat, rigid pad and re-check `ATT.Roll/Pitch < 0.5°` on a level bench (C8 → C1) | Mechanical → Sensors | **P1** | sd of yaw-vs-course ≤ 10°, no within-leg ramp |
-| ~~2~~ | ~~Set `WP_RADIUS` from the leg length~~ — **retirada**: a chegada é declarada a 0.03–0.10 m, o raio de 3 m nunca é usado (E1). Em seu lugar: **medir o percorrido pelo integral de `GPS.Spd`**, nunca pela soma de posições a 50 Hz — o `path_len` bruto inflacionou este rácio em 19 % | Método | **P1** | nenhuma tabela de percurso cita `path_len` bruto sem a coluna Doppler ao lado |
+| ~~2~~ | ~~Set `WP_RADIUS` from the leg length~~ — **withdrawn**: arrival is declared at 0.03–0.10 m, the 3 m radius is never used (E1). In its place: **measure the distance flown by integrating `GPS.Spd`**, never by summing positions at 50 Hz — the raw `path_len` inflated this ratio by 19 % | Method | **P1** | no distance table quotes raw `path_len` without the Doppler column beside it |
 | 3 | **Add a disarm step to the recovery checklist**: after SmartRTL completes, `MANUAL → disarm`, *then* power down (E3, C4) | Operations | **P1** | 0 log-ends-armed |
 | 4 | **Verify `MOT_THR_MAX` behaviour in `MANUAL`** on the bench: full stick should not exceed 1700 µs if the cap is meant to hold (E2) | Autopilot config | **P1** | bench: full stick ⇒ ≤ `MOT_THR_MAX` |
 | 5 | **Keep C2 on the bench list** — now as a slope, not an offset: measure static thrust per side and confirm the 8 µs/% law | Mechanical | P2 | predicted differential within ±10 µs at cruise |

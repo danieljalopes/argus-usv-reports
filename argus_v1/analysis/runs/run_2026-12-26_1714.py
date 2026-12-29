@@ -67,9 +67,9 @@ def run():
         'planned_legs_m': [round(x, 2) for x in planned], 'planned_total_m': round(sum(planned), 2),
         'path_a_m': round(pa, 2), 'path_b_m': round(pb, 2),
         'ratio_a': round(pa / sum(planned), 2),
-        # O `path_len` soma |Δposição| a 50 Hz e por isso soma também o ruído de
-        # posição (~20 % neste traço lento). `path_from_speed` integra a velocidade
-        # GNSS (Doppler), que não tem esse viés: é a medida honesta do percorrido.
+        # `path_len` sums |Δposition| at 50 Hz and therefore also sums the position
+        # noise (~20 % on this slow track). `path_from_speed` integrates the GNSS
+        # (Doppler) speed, which has no such bias: it is the honest measure of the distance flown.
         'path_a_doppler_m': round(U.path_from_speed(ga), 2),
         'path_b_doppler_m': round(U.path_from_speed(gb), 2),
         'ratio_a_doppler': round(U.path_from_speed(ga) / sum(planned), 2),

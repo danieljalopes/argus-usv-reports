@@ -1,7 +1,7 @@
 # argus_v1 — o que fazer e como. Todos os alvos correm a partir desta pasta.
 #
 #   make                    métricas + figuras + notebooks das 5 corridas
-#   make metrics            idem, só métricas (RUN=2026-12-26_1637 para uma)
+#   make metrics            same, metrics only (RUN=2026-12-26_1637 for a single run)
 #   make notebooks          reconstrói e re-executa os 5 notebooks
 #   make check              links, tabelas markdown e cobertura de run_id
 #   make clean              apaga data/cache (regenerável a partir dos .BIN)
@@ -25,7 +25,7 @@ notebooks:                     ## gera E executa cada notebook
 check:                         ## o que o CI faria, dito em português
 	$(PY) analysis/check.py
 
-clean:                         ## a cache é derivada: apagar não perde nada
+clean:                         ## the cache is derived: deleting it loses nothing
 	rm -rf data/cache/*/
 
 list:                          ## ids das corridas

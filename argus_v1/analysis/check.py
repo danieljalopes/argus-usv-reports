@@ -1,13 +1,13 @@
 """`make check` — the four things that silently rot.
 
-1. **Cobertura.** Cada `run_id` de `paths.RUN_IDS` tem módulo, JSON, notebook, figuras e relatório.
-2. **Links relativos.** Todo o `](destino)` em markdown e nas células de markdown dos notebooks
-   aponta para um ficheiro que existe (links externos `http(s)://` ficam de fora).
-3. **Tabelas.** Cada tabela tem o mesmo número de colunas no cabeçalho, no separador e nas linhas
+1. **Coverage.** Every `run_id` in `paths.RUN_IDS` has a module, JSON, notebook, figures and report.
+2. **Relative links.** Every `](target)` in markdown and in the notebooks' markdown cells
+   points at a file that exists (external `http(s)://` links are skipped).
+3. **Tables.** Every table has the same number of columns in the header, the separator and the rows
    (respeitando `\\|` dentro de células e ignorando blocos de código).
-4. **Ligação bidirecional.** Relatório → notebook e notebook → relatório.
+4. **Bidirectional link.** Report → notebook and notebook → report.
 
-Sai com código 1 se algo falhar, para poder correr num hook ou no CI.
+Exits with code 1 if anything fails, so it can run in a hook or in CI.
 """
 from __future__ import annotations
 
@@ -43,21 +43,21 @@ def check_coverage():
                 fail(rid, f'falta o {label} ({P.rel(p)})')
         figs = sorted((P.FIG / rid).glob('*.png')) if (P.FIG / rid).is_dir() else []
         if not figs:
-            fail(rid, f'sem figuras em figures/{rid}/')
+            fail(rid, f'no figures in figures/{rid}/')
         if len(by_run[rid]) != 1:
-            fail(rid, f'esperava 1 relatório, encontrei {len(by_run[rid])}: {by_run[rid]}')
+            fail(rid, f'expected 1 report, found {len(by_run[rid])}: {by_run[rid]}')
         j = P.METRICS / f'{rid}.json'
         if j.exists():
             try:
                 json.loads(j.read_text())
             except json.JSONDecodeError as e:
-                fail(rid, f'{P.rel(j)} não é JSON válido: {e}')
-    # um relatório que não é de uma corrida tem de ser declarado aqui, não aparecer por acidente
+                fail(rid, f'{P.rel(j)} is not valid JSON: {e}')
+    # a report that does not belong to a run must be declared here, not appear by accident
     ALLOWED = {'2026-12-29_USV_campaign_synthesis.md'}
     extra = [n for n in reports
              if not any(n.startswith(r) for r in P.RUN_IDS) and n not in ALLOWED]
     if extra:
-        fail('reports/', f'ficheiros sem run_id reconhecido: {extra}')
+        fail('reports/', f'files with no recognised run_id: {extra}')
     print(f'cobertura: {len(P.RUN_IDS)} corridas × 5 artefactos')
 
 
@@ -106,12 +106,12 @@ def table_ok(path, text):
             return
         head = ncols(block[0])
         if len(block) < 2 or not SEP.match(block[1]):
-            return                     # não é uma tabela (ex.: linha que começa por |Δ|)
+            return                     # not a table (e.g. a line starting with |Δ|)
         if ncols(block[1]) != head:
-            fail(path, f'separador com {ncols(block[1])} colunas, cabeçalho com {head}')
+            fail(path, f'separator with {ncols(block[1])} columns, header with {head}')
         for row in block[2:]:
             if ncols(row) != head:
-                fail(path, f'linha com {ncols(row)} colunas (esperava {head}): {row[:60]}')
+                fail(path, f'row with {ncols(row)} columns (expected {head}): {row[:60]}')
 
     for line in lines:
         if line.lstrip().startswith('```'):
@@ -148,11 +148,11 @@ def check_crosslinks():
             continue
         rtext = rep[0].read_text()
         if f'../notebooks/{rid}.ipynb' not in rtext:
-            fail(rep[0].name, f'sem link para ../notebooks/{rid}.ipynb')
+            fail(rep[0].name, f'no link to ../notebooks/{rid}.ipynb')
         ntext = ''.join(''.join(c['source']) for c in json.loads(nb.read_text())['cells']
                         if c['cell_type'] == 'markdown')
         if f'../reports/{rep[0].name}' not in ntext:
-            fail(nb.name, f'sem link para ../reports/{rep[0].name}')
+            fail(nb.name, f'no link to ../reports/{rep[0].name}')
     print(f'ligações bidirecionais: {len(P.RUN_IDS)} pares')
 
 
@@ -166,7 +166,7 @@ def main():
         for f in FAIL:
             print('  ✗', f)
         return 1
-    print('\nOK — tudo consistente')
+    print('\nOK — all consistent')
     return 0
 
 

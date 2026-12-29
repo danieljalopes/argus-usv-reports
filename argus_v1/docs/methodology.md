@@ -1,195 +1,196 @@
-# Método e resultados de referência
+# Method and reference results
 
-> O que cada notebook calcula e porquê, a cache de mensagens, os scripts e os números
-> de referência (§6–§9, §11 da numeração original). Os relatórios estão em
+> What each notebook computes and why, the message cache, the scripts and the reference
+> numbers (§6–§9, §11 of the original numbering). The reports are in
 > [`../reports/`](../reports/).
 
-## 6. Cache de mensagens (`data/cache/2026-12-23/`)
+## 6. Message cache (`data/cache/2026-12-23/`)
 
-O notebook e os scripts leem CSVs, não o `.BIN`. Se `data/cache/2026-12-23/NTUN.csv` existir,
-o parse é saltado e tudo corre em segundos.
+The notebook and the scripts read CSVs, not the `.BIN`. If `data/cache/2026-12-23/NTUN.csv` exists,
+parsing is skipped and everything runs in seconds.
 
-| Ação | Comando |
+| Action | Command |
 |---|---|
-| Re-parse completo do `.BIN` | `rm -rf data/cache/2026-12-23` (ou `data/cache/2026-12-26`) e voltar a correr o notebook |
-| Re-parse explícito (biblioteca) | `uv run python -c "import sys; sys.path.insert(0,'analysis'); import usvlib; usvlib.parse('data/raw/2026-12-23/pixhawk_6c_00000073.BIN', 'data/cache/2026-12-23', ['POS','GPS','ATT'])"` |
+| Full re-parse of the `.BIN` | `rm -rf data/cache/2026-12-23` (or `data/cache/2026-12-26`) and run the notebook again |
+| Explicit re-parse (library) | `uv run python -c "import sys; sys.path.insert(0,'analysis'); import usvlib; usvlib.parse('data/raw/2026-12-23/pixhawk_6c_00000073.BIN', 'data/cache/2026-12-23', ['POS','GPS','ATT'])"` |
 
-Tipos extraídos: `POS, GPS, ATT, BAT, RCOU, RCIN, NTUN, THR, MODE, MSG, VIBE, ERR, PIDS, CMD, ORGN, POWR, PARM`.
+Types extracted: `POS, GPS, ATT, BAT, RCOU, RCIN, NTUN, THR, MODE, MSG, VIBE, ERR, PIDS, CMD, ORGN, POWR, PARM`.
 
-Para acrescentar um tipo: adicionar à lista `MSGS` na célula 2 do notebook — ou seja, em
-`analysis/builders/build_<run_id>.py` — e apagar a cache, para que o parse volte a correr.
-
----
+To add a type: add it to the `MSGS` list in cell 2 of the notebook — that is, in
+`analysis/builders/build_<run_id>.py` — and delete the cache so that parsing runs again.
 
 ---
 
-## 7. O que o notebook calcula
+---
 
-Cada secção tem **dois** blocos de texto:
+## 7. What the notebook computes
 
-- **antes do código** — *What is studied and why*, já preenchido com os números deste ensaio: o que
-  se mede, que modo de falha expõe e o que o valor obtido significa;
-- **depois do código** — *Reading this output / plot / numbers*: limiares de decisão, o que é
-  saudável vs. suspeito, e o que transitar para o relatório. O template genérico tem os mesmos dois
-  blocos, com valores de referência do fallback sintético (120 s, 248.6 m, yaw RMS 4.15°, CTE RMS
+Each section has **two** text blocks:
+
+- **before the code** — *What is studied and why*, already filled in with this trial's numbers: what
+  is measured, which failure mode it exposes and what the value obtained means;
+- **after the code** — *Reading this output / plot / numbers*: decision thresholds, what is healthy
+  vs. suspicious, and what to carry over to the report. The generic template has the same two
+  blocks, with reference values from the synthetic fallback (120 s, 248.6 m, yaw RMS 4.15°, CTE RMS
   0.42 m, 16.52→15.40 V, 5.53 Wh, 17 sats).
 
-A tabela abaixo é o índice dessas secções.
+The table below is the index of those sections.
 
-| Secção | Conteúdo |
+| Section | Content |
 |---|---|
-| 0 | Setup, caminhos, **âncora temporal absoluta**, definição do run (`T_ARM`, `T_AUTO`, `T_ARRIVE`, `T_DISARM`) |
-| 1 | Parse do `.BIN` (ou leitura da cache) + conversão `TimeUS` → UTC |
-| 2 | Transições de modo, eventos `MSG`, mission items |
-| 3 | Trajetória em ENU local (OffbN/OffbE do `POS`), vista de sessão e vista do run |
+| 0 | Setup, paths, **absolute time anchor**, run definition (`T_ARM`, `T_AUTO`, `T_ARRIVE`, `T_DISARM`) |
+| 1 | Parse of the `.BIN` (or read from cache) + `TimeUS` → UTC conversion |
+| 2 | Mode transitions, `MSG` events, mission items |
+| 3 | Trajectory in local ENU (`POS` OffbN/OffbE), session view and run view |
 | 4 | **Cross-track error** (`NTUN.XTrack`), **heading error** vs. bearing-to-waypoint (`NTUN.WpBrg`), yaw rate |
-| 5 | Velocidade comandada (`NTUN`/`THR`) vs. EKF vs. GPS; PWM dos thrusters (`RCOU` C1/C3), diferencial e autoridade |
-| 6 | Bateria/energia (`BAT`), GNSS (`GPS`: NSats, HDop, Status) |
-| 7 | Tabela-resumo para o relatório + deriva livre em 5 janelas sem potência (limite da corrente ambiente) |
+| 5 | Commanded speed (`NTUN`/`THR`) vs. EKF vs. GPS; thruster PWM (`RCOU` C1/C3), differential and authority |
+| 6 | Battery/energy (`BAT`), GNSS (`GPS`: NSats, HDop, Status) |
+| 7 | Summary table for the report + free drift in 5 unpowered windows (ambient current limit) |
 
-### Constantes de fase (célula 2)
+### Phase constants (cell 2)
 
-São as janelas do run, em segundos desde o primeiro `TimeUS` (base `TimeUS = 40 047 366`):
+These are the run windows, in seconds since the first `TimeUS` (base `TimeUS = 40 047 366`):
 
 ```python
-T_ARM    = 2441.560   # 16:50:01.2  armed  (início do run)
+T_ARM    = 2441.560   # 16:50:01.2  armed  (start of the run)
 T_AUTO   = 2455.100   # 16:50:14.7  AUTO + "Mission: 1 WP"
 T_ARRIVE = 2532.320   # 16:51:31.9  "Reached waypoint #1"
-T_DISARM = 2552.321   # 16:51:51.9  disarmed (fim do run)
+T_DISARM = 2552.321   # 16:51:51.9  disarmed (end of the run)
 ```
 
-Para analisar outro bloco da mesma sessão (ex.: o run de 3 WPs, 16:54:44 → 16:58:14), basta
-editar estas quatro linhas — ou usar `M2 = (2724.770, 2935.150)` já presente no notebook. Desde
-2026-12-29 o bloco de 16:54 tem o **seu próprio notebook** (`notebooks/2026-12-23_1654.ipynb`,
-gerado por `analysis/builders/build_2026-12-23_1654.py`, constantes `2704.78 / 2724.82 / 2793.66 / 2846.26 /
-2935.20`) — o `M2` do notebook de 16:50 fica como atalho, não como substituto.
+To analyse another block of the same session (e.g. the 3-WP run, 16:54:44 → 16:58:14), just edit
+these four lines — or use `M2 = (2724.770, 2935.150)`, already present in the notebook. Since
+2026-12-29 the 16:54 block has **its own notebook** (`notebooks/2026-12-23_1654.ipynb`, generated by
+`analysis/builders/build_2026-12-23_1654.py`, constants `2704.78 / 2724.82 / 2793.66 / 2846.26 /
+2935.20`) — the `M2` in the 16:50 notebook remains a shortcut, not a substitute.
 
-### O notebook da missão de 3 WPs (23 dez 16:54) e o de 4 WPs (26 dez 16:37)
+### The 3-WP mission notebook (23 Dec 16:54) and the 4-WP one (26 Dec 16:37)
 
-`notebooks/2026-12-23_1654.ipynb` e `notebooks/2026-12-26_1637.ipynb` são gerados por
-`analysis/builders/build_2026-12-23_1654.py` e `analysis/builders/build_2026-12-26_1637.py` e fecham os dois blocos que, até
-2026-12-29, só tinham métricas (`analysis/metrics.py`). Seguem a mesma estrutura
-das restantes (§0 setup → §8/§9 resumo) e acrescentam duas coisas que os relatórios não tinham:
+`notebooks/2026-12-23_1654.ipynb` and `notebooks/2026-12-26_1637.ipynb` are generated by
+`analysis/builders/build_2026-12-23_1654.py` and `analysis/builders/build_2026-12-26_1637.py` and close the two blocks that, until
+2026-12-29, had metrics only (`analysis/metrics.py`). They follow the same structure
+as the others (§0 setup → §8/§9 summary) and add two things the reports did not have:
 
-- a **medição da aceitação de waypoint** (`WpDist` antes do salto de índice): as pernas terminam a
-  **0,02–0,21 m** do waypoint e **não** aos 3 m de `WP_RADIUS` — o que corrige o achado **B7** do
-  relatório de 16:54 e explica o rácio de caminho como *overshoot + regresso ao ponto*;
-- a **separação entre CTE de perna inteira e CTE de cruzeiro** (janela central de 40 %): 0,05–0,12 m
-  em cruzeiro contra 0,17–0,24 m na perna — o que mostra que o CTE é uma métrica de **curva** e que
-  as corridas não devem ser ordenadas por ela.
+- the **measurement of waypoint acceptance** (`WpDist` before the index jump): the legs end
+  **0.02–0.21 m** from the waypoint and **not** at the 3 m of `WP_RADIUS` — which corrects finding
+  **B7** of the 16:54 report and explains the path ratio as *overshoot + return to the point*;
+- the **separation between whole-leg CTE and cruise CTE** (central 40 % window): 0.05–0.12 m
+  in cruise against 0.17–0.24 m over the leg — which shows that CTE is a **corner** metric and that
+  runs should not be ranked by it.
 
-### O notebook da missão *survey* (26 dez 17:02)
+### The survey mission notebook (26 Dec 17:02)
 
-`notebooks/2026-12-26_1702.ipynb` é gerado por `analysis/builders/build_2026-12-26_1702.py` e segue a
-mesma estrutura (bloco *what/why* → código → bloco *reading*), mas é específico desta missão: **9
-itens de missão, quatro pernas, dois comandos `DO_SET_CAM_TRIGG_DIST`**. Diferenças face ao de 23 dez:
+`notebooks/2026-12-26_1702.ipynb` is generated by `analysis/builders/build_2026-12-26_1702.py` and
+follows the same structure (*what/why* block → code → *reading* block), but it is specific to this
+mission: **9 mission items, four legs, two `DO_SET_CAM_TRIGG_DIST` commands**. Differences from the
+23 Dec one:
 
-- **não há arming próprio** — o veículo já estava armado desde 16:37:30, logo o run começa no
-  *engage* do `AUTO`;
-- a janela é `RUN0..RUN1` = bloco `AUTO` completo (inclui o item `RTL`) e `MOT0..MOT1` = só as quatro
-  pernas, para não inflacionar metros nem energia por metro;
-- a **§4 audita o payload** (`CAM1_TYPE`, tabela `FMT`, contagem de mensagens `CAM`/`TRIG` e geometria
-  da janela de trigger) — é a secção que decide se a missão produziu ou não imagens;
+- **there is no arming of its own** — the vehicle was already armed since 16:37:30, so the run starts
+  at the `AUTO` *engage*;
+- the window is `RUN0..RUN1` = the complete `AUTO` block (includes the `RTL` item) and `MOT0..MOT1` = only the four
+  legs, so as not to inflate metres or energy per metre;
+- **§4 audits the payload** (`CAM1_TYPE`, `FMT` table, count of `CAM`/`TRIG` messages and the geometry
+  of the trigger window) — it is the section that decides whether the mission produced images or not;
 
 ```python
 T_AUTO   = 2172.0                                    # 17:02:35.2  AUTO, item 1
-T_WP2, T_WP3, T_WP5, T_WP7 = 2318.2, 2384.7, 2430.1, 2490.6   # itens 2, 3, 5, 7
+T_WP2, T_WP3, T_WP5, T_WP7 = 2318.2, 2384.7, 2430.1, 2490.6   # items 2, 3, 5, 7
 T_DONE   = 2575.2                                    # 17:09:18.5  Mission Complete
 T_DISARM = 2850.4                                    # 17:13:53.7  disarmed
 ```
 
-| Secção | Conteúdo |
+| Section | Content |
 |---|---|
-| 0 | Setup, âncora temporal de 26 dez, definição do run |
-| 1 | Parse do `.BIN` de 26 dez (cache `data/cache/2026-12-26/`) e contagens por tipo |
-| 2 | Plano de missão (`CMD`, os 9 itens), transições de modo e `MSG` |
-| 3 | Trajetória ENU + tabela **path/net por perna** (1.34 / 1.31 / 1.26 / 1.27) |
-| 4 | **Auditoria do payload** (D1–D3): backend de câmara, tabela `FMT`, geometria do trigger |
-| 5 | **Referência de atitude (C8)**: offset constante de roll/pitch e o erro de rumo `atan(tan I·sin φ)` |
-| 6 | Cross-track, rumo vs. course (`GPS.GCrs`), velocidade e tabela por perna (D4/C1) |
-| 7 | Thrusters, potência, GNSS, vibração (C2, C3) |
-| 8 | Corrente ambiente a partir das 5 janelas de deriva livre |
-| 9 | Tabela-resumo para o relatório (inclui a linha `Images captured`) |
+| 0 | Setup, 26 Dec time anchor, run definition |
+| 1 | Parse of the 26 Dec `.BIN` (cache `data/cache/2026-12-26/`) and counts per type |
+| 2 | Mission plan (`CMD`, the 9 items), mode transitions and `MSG` |
+| 3 | ENU trajectory + **path/net per leg** table (1.34 / 1.31 / 1.26 / 1.27) |
+| 4 | **Payload audit** (D1–D3): camera backend, `FMT` table, trigger geometry |
+| 5 | **Attitude reference (C8)**: constant roll/pitch offset and the heading error `atan(tan I·sin φ)` |
+| 6 | Cross-track, heading vs. course (`GPS.GCrs`), speed and per-leg table (D4/C1) |
+| 7 | Thrusters, power, GNSS, vibration (C2, C3) |
+| 8 | Ambient current from the 5 free-drift windows |
+| 9 | Summary table for the report (includes the `Images captured` row) |
 
-### O notebook das duas partes (26 dez 17:14 — 4 WPs + SmartRTL)
+### The two-part notebook (26 Dec 17:14 — 4 WPs + SmartRTL)
 
-`notebooks/2026-12-26_1714.ipynb` é gerado por `analysis/builders/build_2026-12-26_1714.py` e é o primeiro
-com **duas partes no mesmo arming**: uma missão de quatro `NAV_WAYPOINT` (**parte A**) seguida de um
-**`SMART_RTL`** pedido pela GCS 10.0 s depois do `Mission Complete` (**parte B**). Diferenças face ao
-de 17:02:
+`notebooks/2026-12-26_1714.ipynb` is generated by `analysis/builders/build_2026-12-26_1714.py` and is
+the first with **two parts in the same arming**: a four-`NAV_WAYPOINT` mission (**part A**) followed by
+a **`SMART_RTL`** requested by the GCS 10.0 s after `Mission Complete` (**part B**). Differences from
+the 17:02 one:
 
-- **o plano não tem item de retorno** — os 5 itens carregados são todos `NAV_WAYPOINT` (`MIS_TOTAL = 4`),
-  logo a parte B existe só porque um operador mudou de modo (é o achado E4);
-- **há arming próprio** (17:14:47.0), pelo que o bloco alimentado começa no arming e não no `AUTO`;
-- **três janelas**: `A0..A1` (parte A, 198.5 s), `B0..B1` (parte B, 221.4 s) e `RUN0..RUN1`
+- **the plan has no return item** — the 5 items loaded are all `NAV_WAYPOINT` (`MIS_TOTAL = 4`),
+  so part B exists only because an operator changed mode (this is finding E4);
+- **there is an arming of its own** (17:14:47.0), so the powered block starts at the arming and not at `AUTO`;
+- **three windows**: `A0..A1` (part A, 198.5 s), `B0..B1` (part B, 221.4 s) and `RUN0..RUN1`
   (arming → radio failsafe, 564.2 s);
-- a **§5 mede o retrace** perna-a-perna contra o *outbound* (curva-com-curva): 0.29 m de média,
-  1.83 m de máximo — o melhor resultado da campanha e um teste fechado de toda a stack;
-- a **§7 fecha o C3** (0.170/0.174 Ω a partir do troço manual a plena potência) e transforma o C2 numa
-  lei (8.05 µs/%, R² 0.99996 sobre 8 pernas);
-- a **§6 corrige** uma leitura anterior: a cauda pós-failsafe **não** é o casco a responder à água — a
-  atitude dá **degraus** (patamares com σ ≈ 0.02°), ou seja o Pixhawk foi manuseado.
+- **§5 measures the retrace** leg by leg against the *outbound* (corner to corner): 0.29 m mean,
+  1.83 m maximum — the campaign's best result and a closed test of the whole stack;
+- **§7 closes C3** (0.170/0.174 Ω from the manual full-throttle segment) and turns C2 into a
+  law (8.05 µs/%, R² 0.99996 over 8 legs);
+- **§6 corrects** an earlier reading: the post-failsafe tail **is not** the hull responding to the water — the
+  attitude shows **steps** (plateaus with σ ≈ 0.02°), i.e. the Pixhawk was handled.
 
 ```python
 T_ARM    = 2903.76                                   # 17:14:47.0  Throttle armed
-T_AUTO   = 2930.74                                   # 17:15:14.0  AUTO  -> parte A
+T_AUTO   = 2930.74                                   # 17:15:14.0  AUTO  -> part A
 T_WP1, T_WP2, T_WP3, T_WP4 = 2988.42, 3031.78, 3082.68, 3129.28
-T_SRTL   = 3139.30                                   # 17:18:42.6  SMART_RTL -> parte B
+T_SRTL   = 3139.30                                   # 17:18:42.6  SMART_RTL -> part B
 T_DEST   = 3360.66                                   # 17:22:23.9  Reached destination
-T_MAN2   = 3421.98                                   # 17:23:25.3  handover manual
+T_MAN2   = 3421.98                                   # 17:23:25.3  manual handover
 T_HOLD   = 3467.96                                   # 17:24:11.3  radio failsafe
 ```
 
-| Secção | Conteúdo |
+| Section | Content |
 |---|---|
-| 0 | Setup, âncora temporal, as treze marcas de fase do bloco #3 |
-| 1 | Parse do `.BIN` (cache `data/cache/2026-12-26/`) e contagens por tipo |
-| 2 | Plano (5 itens, todos `NAV_WAYPOINT`), transições de modo e `MSG` (E4, C7) |
-| 3 | Trajetória das duas partes, geometria e o fecho de 17.56 m |
-| 4 | Parte A: CTE, rumo, velocidade, tabela por perna (E1, E5) |
-| 5 | Parte B: memória de caminho, fidelidade do retrace (0.29 m) e terminação (0.33 m) |
-| 6 | Referência de atitude (C8) nas duas partes e o canal de rumo (C1), com a correção da cauda |
-| 7 | Thrusters, potência, GNSS: **C3 fechado**, **C2 como lei**, `MOT_THR_MAX` (E2) |
-| 8 | Cauda: handover manual, radio failsafe e a ausência de disarm (C4/C6, E3) |
-| 9 | Tabela-resumo para o relatório |
+| 0 | Setup, time anchor, the thirteen phase marks of block #3 |
+| 1 | Parse of the `.BIN` (cache `data/cache/2026-12-26/`) and counts per type |
+| 2 | Plan (5 items, all `NAV_WAYPOINT`), mode transitions and `MSG` (E4, C7) |
+| 3 | Trajectory of the two parts, geometry and the 17.56 m closure |
+| 4 | Part A: CTE, heading, speed, per-leg table (E1, E5) |
+| 5 | Part B: path memory, retrace fidelity (0.29 m) and termination (0.33 m) |
+| 6 | Attitude reference (C8) in both parts and the heading channel (C1), with the tail correction |
+| 7 | Thrusters, power, GNSS: **C3 closed**, **C2 as a law**, `MOT_THR_MAX` (E2) |
+| 8 | Tail: manual handover, radio failsafe and the absence of a disarm (C4/C6, E3) |
+| 9 | Summary table for the report |
 
-### Âncora temporal absoluta
+### Absolute time anchor
 
-O `TimeUS` é **relativo ao boot**, não ao dia. A conversão usada é um ajuste por mínimos quadrados
-dos campos `GWk`/`GMS` das mensagens `GPS` contra `t`:
+`TimeUS` is **relative to boot**, not to the day. The conversion used is a least-squares fit of the
+`GWk`/`GMS` fields of the `GPS` messages against `t`:
 
 ```
-23 dez:  UTC = 2026-12-23 00:00:00 + (1.000023 · t + 58159.627) s      (resíduo σ = 13 ms)
-26 dez:  UTC = 2026-12-26 00:00:00 + (1.0000211 · t + 59183.221) s     (resíduo σ = 14 ms)
+23 Dec:  UTC = 2026-12-23 00:00:00 + (1.000023 · t + 58159.627) s      (residual σ = 13 ms)
+26 Dec:  UTC = 2026-12-26 00:00:00 + (1.0000211 · t + 59183.221) s     (residual σ = 14 ms)
 ```
 
-O ajuste é feito **por log** (o offset depende da hora de boot); as constantes de cada sessão estão
-no cabeçalho do respectivo script (`analysis/metrics.py`) e no Apêndice A do relatório.
+The fit is done **per log** (the offset depends on the boot time); each session's constants are in
+the header of its script (`analysis/metrics.py`) and in Appendix A of the report.
 
-Não há offsets manuais em lado nenhum — é por isso que os horários do notebook e do relatório
-coincidem com os `MSG` do firmware.
+There are no manual offsets anywhere — which is why the notebook and report times match the
+firmware's `MSG` timestamps.
 
 ---
 
 ---
 
-## 8. Scripts reprodutíveis (`analysis/`)
+## 8. Reproducible scripts (`analysis/`)
 
 ```bash
 cd argus_v1
 
-# atalho: o Makefile na raiz
-make                       # métricas + figuras + notebooks das 5 corridas
-make check                 # links, tabelas e cobertura de run_id
+# shortcut: the Makefile at the root
+make                       # metrics + figures + notebooks for the 5 runs
+make check                 # links, tables and run_id coverage
 make metrics RUN=2026-12-26_1637
-make clean                 # apaga data/cache (regenerável)
+make clean                 # deletes data/cache (regenerable)
 
-# 1) métricas + figuras (JSON em metrics/<run_id>.json, PNG em figures/<run_id>/)
-uv run python analysis/metrics.py --run 2026-12-26_1637   # uma corrida
-uv run python analysis/metrics.py --all                   # as cinco
-uv run python analysis/metrics.py --list                  # ids disponíveis
+# 1) metrics + figures (JSON in metrics/<run_id>.json, PNG in figures/<run_id>/)
+uv run python analysis/metrics.py --run 2026-12-26_1637   # one run
+uv run python analysis/metrics.py --all                   # all five
+uv run python analysis/metrics.py --list                  # available ids
 
-# 2) regenerar E executar os notebooks (o alvo `make notebooks` faz o ciclo todo)
+# 2) regenerate AND execute the notebooks (the `make notebooks` target does the whole cycle)
 uv run python analysis/builders/build_2026-12-23_1650.py   # -> notebooks/2026-12-23_1650.ipynb
 uv run python analysis/builders/build_2026-12-23_1654.py   # -> notebooks/2026-12-23_1654.ipynb
 uv run python analysis/builders/build_2026-12-26_1637.py   # -> notebooks/2026-12-26_1637.ipynb
@@ -197,36 +198,36 @@ uv run python analysis/builders/build_2026-12-26_1702.py   # -> notebooks/2026-1
 uv run python analysis/builders/build_2026-12-26_1714.py   # -> notebooks/2026-12-26_1714.ipynb
 ```
 
-Notas:
-- **Já não há dependência do `cwd`.** `analysis/paths.py` resolve tudo a partir da sua própria
-  localização (`ROOT = parents[1]`; `usvlib.py` importa-o), por isso todos os comandos correm da raiz
-  ou de qualquer outra pasta. Antes, `05…09` tinham de correr dentro de `analysis/` por causa de
-  `'cache_26dec/'` e `'../figures/'`;
-  esse requisito — e o bug que ele escondia (`UTC_OFF = 58023.221` no comentário do `07`) — desapareceu.
-- **As métricas existem uma só vez.** `usvlib.py` é a fonte única de `cte`, `path_len`, `pwm`,
-  `battery`, `gnss`, `vibe`, `drift_windows`, `harmonic_fit`, `legs_table`. As três a quatro cópias
-  verbatim que existiam em `05…09` foram a causa das divergências corrigidas em 2026-12-29
-  (`+0,0002` vs `−0,0020` m/s; `45,33` vs `43,92` m; `94,9` vs `95,0` s).
-- **O refactor foi verificado por equivalência, não por inspeção:** os 5 JSON regenerados têm
-  **1 026 chaves, 0 divergências** contra o commit anterior.
-- Os `analysis/builders/build_<run_id>.py` **sobrescrevem** o notebook respetivo (são a fonte de
-  verdade dos notebooks entregues) e executam-no com o `cwd` em `argus_v1/`, para que os caminhos
-  dentro das células (`data/raw/…`, `data/cache/…`) sejam os do repositório e não os de quem chamou.
-  O plumbing que os cinco partilham está em `analysis/builders/nbk.py`: aí o *id* de cada célula é um
-  hash do seu texto (e não um hexadecimal aleatório), os *timings* do kernel são removidos e os
-  `stdout` consecutivos são fundidos — sem isso, `make notebooks` produzia sempre um diff novo.
-- `analysis/_archive/` guarda três scripts que já cumpriram: `03_extract_sess.py` (o parse passou a ser
-  `usvlib.parse`, invocável como biblioteca) e `add_section_notes.py` / `add_section_analysis.py`
-  (aplicados uma vez ao template, idempotentes e já sem efeito).
+Notes:
+- **There is no `cwd` dependency any more.** `analysis/paths.py` resolves everything from its own
+  location (`ROOT = parents[1]`; `usvlib.py` imports it), so every command runs from the root
+  or from any other folder. Previously, `05…09` had to run inside `analysis/` because of
+  `'cache_26dec/'` and `'../figures/'`;
+  that requirement — and the bug it was hiding (`UTC_OFF = 58023.221` in the comment of `07`) — is gone.
+- **The metrics exist only once.** `usvlib.py` is the single source of `cte`, `path_len`, `pwm`,
+  `battery`, `gnss`, `vibe`, `drift_windows`, `harmonic_fit`, `legs_table`. The three to four verbatim
+  copies that existed in `05…09` were the cause of the divergences corrected on 2026-12-29
+  (`+0.0002` vs `−0.0020` m/s; `45.33` vs `43.92` m; `94.9` vs `95.0` s).
+- **The refactor was verified by equivalence, not by inspection:** the 5 regenerated JSON files have
+  **1 026 keys, 0 divergences** against the previous commit.
+- The `analysis/builders/build_<run_id>.py` **overwrite** the respective notebook (they are the source
+  of truth for the delivered notebooks) and execute it with `cwd` at `argus_v1/`, so that the paths
+  inside the cells (`data/raw/…`, `data/cache/…`) are the repository's and not the caller's.
+  The plumbing the five share is in `analysis/builders/nbk.py`: there each cell's *id* is a
+  hash of its text (rather than a random hexadecimal), the kernel *timings* are stripped and
+  consecutive `stdout` chunks are merged — without that, `make notebooks` always produced a new diff.
+- `analysis/_archive/` holds three scripts that have already served their purpose: `03_extract_sess.py`
+  (parsing became `usvlib.parse`, callable as a library) and `add_section_notes.py` /
+  `add_section_analysis.py` (applied once to the template, idempotent and now without effect).
 
 ---
 
-## 9. Resultados de referência
+## 9. Reference results
 
-Para confirmar que a tua execução está correta, estes valores têm de aparecer:
+To confirm that your execution is correct, these values must appear:
 
 ```
-run          16:50:01 → 16:51:51   (110.8 s)      missão 16:50:14.7 → 16:51:31.9
+run          16:50:01 → 16:51:51   (110.8 s)      mission 16:50:14.7 → 16:51:31.9
 path         11.27 m    displacement 10.47 m     GPS speed mean 0.146 / max 0.349 m/s
 cross-track  mean -0.021 m | |mean| 0.190 | RMS 0.240 | max 0.676 m
 heading err  |mean| 31.2° | RMS 46.8° | max 108.6°   (approach)   steady-cruise -11.6°
@@ -237,86 +238,87 @@ GNSS         17 / 19.6 / 21 sats | HDOP 0.64 / 0.68 / 0.92 | Status 4 (DGPS/SBAS
 vibration    VIBE max 0.348 | clip 0
 ```
 
-Corrida de **4 WPs, 26 dez 16:37** (`analysis/metrics/2026-12-26_1637.json`):
+**4-WP run, 26 Dec 16:37** (`analysis/metrics/2026-12-26_1637.json`):
 
 ```
-run          16:37:30 → 16:43:10   (340.6 s)      missão 16:37:31.0 → 16:43:10.8
-path         65.59 m (planeado 55.38 m)           GPS speed mean 0.165 / max 0.341 m/s
+run          16:37:30 → 16:43:10   (340.6 s)      mission 16:37:31.0 → 16:43:10.8
+path         65.59 m (planned 55.38 m)           GPS speed mean 0.165 / max 0.341 m/s
 cross-track  mean -0.045 m | |mean| 0.118 | RMS 0.174 | max 0.643 m
 yaw rate     RMS 3.62 °/s | max 14.39 °/s
-PWM          C1 mean 1552.3 / C3 mean 1481.7 µs   diferencial -114 … +158 µs (média +70.5)
-battery      24.44 → 24.34 V (min 24.29) | 0.15 A mean / 0.39 A max | 0.355 Wh (medido — ver C3)
-GNSS         17 / 18.8 / 20 sats | HDOP 0.67–0.75 | Status 3 → 4 (DGPS a partir de 16:39:26)
-atitudes     roll +11.65° e pitch -2.18° constantes (lista estática — anomalia C8)
-corrente     ~0.010 m/s para ~266° (drift livre, 441 s) ; ~0.008 m/s pelo esforço por rumo
+PWM          C1 mean 1552.3 / C3 mean 1481.7 µs   differential -114 … +158 µs (mean +70.5)
+battery      24.44 → 24.34 V (min 24.29) | 0.15 A mean / 0.39 A max | 0.355 Wh (measured — see C3)
+GNSS         17 / 18.8 / 20 sats | HDOP 0.67–0.75 | Status 3 → 4 (DGPS from 16:39:26)
+attitudes    roll +11.65° and pitch -2.18° constant (static list — anomaly C8)
+current      ~0.010 m/s towards ~266° (free drift, 441 s) ; ~0.008 m/s from effort per heading
 ```
 
-Corrida de **4 WPs + SmartRTL, 26 dez 17:15** (`analysis/metrics/2026-12-26_1714.json`) — as duas partes:
+**4-WP + SmartRTL run, 26 Dec 17:15** (`analysis/metrics/2026-12-26_1714.json`) — both parts:
 
 ```
-parte A      AUTO 17:15:14.0 → Mission Complete 17:18:32.6  (198.5 s)   4/4 waypoints
-pernas       6.23 / 7.61 / 8.96 / 6.71 m planeados = 29.51 m → 40.32 m voados (×1.37)
-cross-track  mean -0.020 m | |mean| 0.140 | RMS 0.210 | max 0.707 m     WpDist final 0.133 m
-velocidade   comandada 0.145 / EKF 0.148 / GNSS 0.170 m/s  (−19 % vs WP_SPEED 0.18)
-PWM          C1 1556.5 / C3 1481.6 µs   diferencial +74.9 ± 36.3 µs   autoridade 44.2 %
-energia      0.217 Wh em 40.32 m = 5.38 mWh/m  (2.07 mWh/(kg·m))
-parte B      SMART_RTL 17:18:42.6 → Reached destination 17:22:23.9  (221.4 s)
-retrace      42.10 m de traço (×1.04 do outbound)   desvio médio 0.29 m  mediana 0.21  máx 1.83 m
-terminação   parou a 1.94 m do home do plano e a 0.33 m do ponto de arming (SRTL_ACCURACY 2 m)
-falha RC     Radio Failsafe 17:24:11.3 → HOLD (Mode 4, Rsn 25)    limpo 5.0 s depois
-             (mode 4 é HOLD no ArduRover; «LOITER» é o nome Copter do mesmo número)
-cauda        atitude em patamares com σ ≈ 0.02° ⇒ o Pixhawk foi manuseado, não é casco na água;
-             os 4.9 cm/s do tail são limite superior, não corrente
-C2 (lei)     diferencial = 8.05 µs por % de throttle  (R² 0.99996, resid. 0.04 µs, 8 pernas)
-C3 (fechado) 0.16 A em cruzeiro e 10.15 A a stick cheio, com a mesma resistência interna
-             (0.170 / 0.174 Ω) ⇒ o sensor de corrente está correto, não é limite inferior
+part A       AUTO 17:15:14.0 → Mission Complete 17:18:32.6  (198.5 s)   4/4 waypoints
+legs         6.23 / 7.61 / 8.96 / 6.71 m planned = 29.51 m → 40.32 m flown (×1.37)
+cross-track  mean -0.020 m | |mean| 0.140 | RMS 0.210 | max 0.707 m     final WpDist 0.133 m
+speed        commanded 0.145 / EKF 0.148 / GNSS 0.170 m/s  (−19 % vs WP_SPEED 0.18)
+PWM          C1 1556.5 / C3 1481.6 µs   differential +74.9 ± 36.3 µs   authority 44.2 %
+energy       0.217 Wh over 40.32 m = 5.38 mWh/m  (2.07 mWh/(kg·m))
+part B       SMART_RTL 17:18:42.6 → Reached destination 17:22:23.9  (221.4 s)
+retrace      42.10 m of track (×1.04 of the outbound)   mean deviation 0.29 m  median 0.21  max 1.83 m
+termination  stopped 1.94 m from the plan home and 0.33 m from the arming point (SRTL_ACCURACY 2 m)
+RC failure   Radio Failsafe 17:24:11.3 → HOLD (Mode 4, Rsn 25)   cleared 5.0 s later
+             (mode 4 is HOLD in ArduRover; "LOITER" is the Copter name for the same number)
+tail         attitude in plateaus with σ ≈ 0.02° ⇒ the Pixhawk was handled, this is not hull-in-water;
+             the 4.9 cm/s of the tail is an upper bound, not a current
+C2 (law)     differential = 8.05 µs per % of throttle  (R² 0.99996, resid. 0.04 µs, 8 legs)
+C3 (closed)  0.16 A in cruise and 10.15 A at full stick, with the same internal resistance
+             (0.170 / 0.174 Ω) ⇒ the current sensor is correct, this is not a lower bound
 ```
 
-> ⚠️ Nesta sessão o **heading reportado (`ATT.Yaw`) diverge do rumo GNSS até ±45°** (anomalia C1):
-> os números de *heading error* não são usados como conclusão. Cross-track, velocidade e potência
-> não são afetados (vêm do GNSS/atuadores). Ver §4.3 do relatório.
+> ⚠️ In this session the **reported heading (`ATT.Yaw`) diverges from the GNSS course by up to ±45°**
+> (anomaly C1): the *heading error* numbers are not used as a conclusion. Cross-track, speed and power
+> are unaffected (they come from the GNSS/actuators). See §4.3 of the report.
 
 ---
 
 ---
 
-## 11. Proveniência e limitações
+## 11. Provenance and limitations
 
-- **Fontes primárias:** `data/raw/2026-12-23/pixhawk_6c_00000073.BIN` e
-  `data/raw/2026-12-26/pixhawk_6c_00000074.BIN` (DataFlash, ArduRover 4.7.3). Os `.tlog` do QGC
-  foram usados só para *cross-check*; **o nome do ficheiro `.tlog` é a hora de FIM, não de início**.
-- **Fonte de projecto:** `../argus-usv-sim` (CAD Onshape → URDF/SDF, simulação Gazebo). Usada
-  apenas para massa, geometria, posição dos thrusters e limites de impulso. Os coeficientes
-  hidrodinâmicos (`xU = −5 N/(m/s)`, `kP = −0.5`) e o coeficiente de impulso (`0.004`) são
-  **adivinhados** segundo a própria documentação da simulação (`03-ardupilot_integration/experiments/EXPERIMENTS.md`),
-  e não foram usados para nenhuma conclusão destes relatórios.
-- **Precisão:** os recetores reportam `GPS.Status = 4` (**DGPS/SBAS, sem RTK**). O cross-track
-  absoluto (0.24 m RMS em 23 dez, 0.174 m em 26 dez) está ao nível do ruído do próprio recetor —
-  só comparações **relativas** entre corridas são válidas. Ver limitações de cada relatório.
-- **Nenhuma correção** de lever arm, escala de thruster ou calibração de sensor de corrente foi
-  aplicada; os valores são os do log.
-- **Massa all-up 2.593 kg** (URDF do CAD Onshape; o operador indicou "≈ 2.5 kg" em 2026-12-29, e o
-  valor **inclui bateria e todo o equipamento**). É a única normalização por massa usada nos
-  relatórios: `0.355 Wh / (2.593 kg · 65.59 m) = 2.1 mWh/(kg·m)` na corrida de 4 waypoints. A
-  geometria (LOA 0.387 m, boca 0.470 m, calado ≈34 mm, 4 flutuadores Ø90×297 mm), o CoM e os
-  limites de impulso (2×3.0 N ⇒ T/W 0.235) vêm do CAD Onshape/Gazebo em `../argus-usv-sim` — ver
-  Appendix C do relatório de 26 dez. São valores de **projecto**, não medições do casco construído.
-- **26 dez:** o `ATT.Yaw` diverge do rumo GNSS até ±45° (anomalia **C1**); o offset estático de
-  +11.65° de roll é a **C8**, e está **resolvido: é a montagem do Pixhawk**, não o casco — a placa
-  está colocada fora do centro (a bombordo) e presa com **abraçadeiras pouco apertadas**, pelo que não
-  assenta paralela ao convés (operador, 2026-12-29). O casco está nivelado na água: os valores
-  derivados de GM ≈ 0.11 m (0.56 N·m, 22 mm de deslocamento lateral do CoG, 48 mm de diferença entre
-  filas de flutuadores) são uma **sensibilidade**, não uma medição. Nenhum parâmetro foi alterado
-  entre as sessões (940 comuns; só offsets de giroscópio, pressão de baro, `COMPASS_DEC` por autodec e
-  contadores diferem), `AHRS_TRIM_X/Y = 0` em ambos os dias e a calibração do acelerômetro
-  (`INS_ACCOFFS_*`, `INS_ACCSCAL_*`) é **bit-idêntica** — coerente com um tilt mecânico introduzido
-  depois da calibração. O mesmo tilt **contamina C1**: uma referência de roll errada em φ injeta em
-  yaw ≈ `atan(tan I · sin φ)` (≈17° a 11.65°, ≈6° a 4.0°, I ≈ 57°), o que explica o crescimento de
-  2.2× da dispersão heading-vs-rumo entre 23 e 26 dez. Acção: voltar a assentar a placa, verificar
-  `ATT.Roll/Pitch < 0.5°` numa bancada nivelada e repetir uma missão de 3 WPs.
-- **Local de ensaio:** **Barragem da Queimadela, Portugal** (pequeno reservatório; operador,
-  2026-12-29). O CAD Onshape é a **representação do USV** em operação, mas os valores de Appendix C
-  continuam a ser de **projecto**, não medições do artigo construído. Operador/equipa: **não
-  divulgados** pelo operador.
-- Detalhes de cada anomalia (A1–A8 em 23 dez; C1–C8 em 26 dez), causas-raiz e planos de ação estão nos
+- **Primary sources:** `data/raw/2026-12-23/pixhawk_6c_00000073.BIN` and
+  `data/raw/2026-12-26/pixhawk_6c_00000074.BIN` (DataFlash, ArduRover 4.7.3). The QGC `.tlog` files
+  were used for *cross-check* only; **the `.tlog` filename is the END time, not the start**.
+- **Project source:** `../argus-usv-sim` (Onshape CAD → URDF/SDF, Gazebo simulation). Used
+  only for mass, geometry, thruster position and thrust limits. The hydrodynamic coefficients
+  (`xU = −5 N/(m/s)`, `kP = −0.5`) and the thrust coefficient (`0.004`) are
+  **guesses** according to the simulation's own documentation
+  (`03-ardupilot_integration/experiments/EXPERIMENTS.md`),
+  and were not used for any conclusion in these reports.
+- **Accuracy:** the receivers report `GPS.Status = 4` (**DGPS/SBAS, no RTK**). The absolute
+  cross-track (0.24 m RMS on 23 Dec, 0.174 m on 26 Dec) is at the level of the receiver's own noise —
+  only **relative** comparisons between runs are valid. See each report's limitations.
+- **No correction** for lever arm, thruster scale or current-sensor calibration was
+  applied; the values are the log's.
+- **All-up mass 2.593 kg** (URDF from the Onshape CAD; the operator stated "≈ 2.5 kg" on 2026-12-29,
+  and the value **includes battery and all equipment**). It is the only mass normalisation used in the
+  reports: `0.355 Wh / (2.593 kg · 65.59 m) = 2.1 mWh/(kg·m)` in the 4-waypoint run. The
+  geometry (LOA 0.387 m, beam 0.470 m, draught ≈34 mm, 4 floats Ø90×297 mm), the CoM and the
+  thrust limits (2×3.0 N ⇒ T/W 0.235) come from the Onshape CAD/Gazebo in `../argus-usv-sim` — see
+  Appendix C of the 26 Dec report. These are **design** values, not measurements of the built hull.
+- **26 Dec:** `ATT.Yaw` diverges from the GNSS course by up to ±45° (anomaly **C1**); the static
+  +11.65° roll offset is **C8**, and it is **resolved: it is the Pixhawk mounting**, not the hull — the
+  board sits off-centre (to port) and is held with **barely tightened straps**, so it does not
+  sit parallel to the deck (operator, 2026-12-29). The hull is level in the water: the values
+  derived from GM ≈ 0.11 m (0.56 N·m, 22 mm lateral shift of the CoG, 48 mm difference between
+  float rows) are a **sensitivity**, not a measurement. No parameter was changed
+  between sessions (940 common; only gyro offsets, baro pressure, `COMPASS_DEC` by autodec and
+  counters differ), `AHRS_TRIM_X/Y = 0` on both days and the accelerometer calibration
+  (`INS_ACCOFFS_*`, `INS_ACCSCAL_*`) is **bit-identical** — consistent with a mechanical tilt introduced
+  after calibration. The same tilt **contaminates C1**: a wrong roll reference at φ injects into
+  yaw ≈ `atan(tan I · sin φ)` (≈17° at 11.65°, ≈6° at 4.0°, I ≈ 57°), which explains the 2.2× growth
+  of the heading-vs-course spread between 23 and 26 Dec. Action: reseat the board, verify
+  `ATT.Roll/Pitch < 0.5°` on a levelled bench and repeat a 3-WP mission.
+- **Test site:** **Queimadela Dam, Portugal** (small reservoir; operator,
+  2026-12-29). The Onshape CAD is the **representation of the USV** in operation, but the Appendix C
+  values remain **design** values, not measurements of the built article. Operator/team: **not
+  disclosed** by the operator.
+- Details of each anomaly (A1–A8 on 23 Dec; C1–C8 on 26 Dec), root causes and action plans are in the
   [`reports/2026-12-23_1650_USV_tryout_report.md`](../reports/2026-12-23_1650_USV_tryout_report.md).

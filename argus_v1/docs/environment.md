@@ -1,39 +1,39 @@
-# Ambiente e execução
+# Environment and execution
 
-> `uv`, Python, kernels, `make` e o que fazer quando algo falha. As secções mantêm a
-> numeração original do README (§2–§5, §10); a estrutura de ficheiros está no
+> `uv`, Python, kernels, `make`, and what to do when something fails. The sections keep the
+> README's original numbering (§2–§5, §10); the file structure is in
 > [`../README.md`](../README.md).
 
-## 2. Requisitos
+## 2. Requirements
 
-- [`uv`](https://docs.astral.sh/uv/) (testado com **0.14.0**)
-- Python ≥ 3.12 (o `uv` descarrega-o sozinho se não existir)
-- ~600 MB de disco para `.venv` + ~140 MB por `.BIN`
-- O `.BIN` da sessão tem de estar em `data/raw/2026-12-23/pixhawk_6c_00000073.BIN`
+- [`uv`](https://docs.astral.sh/uv/) (tested with **0.14.0**)
+- Python ≥ 3.12 (`uv` downloads it on its own if missing)
+- ~600 MB of disk for `.venv` + ~140 MB per `.BIN`
+- The session's `.BIN` must be at `data/raw/2026-12-23/pixhawk_6c_00000073.BIN`
 
-Dependências (já em `pyproject.toml`): `pymavlink`, `numpy`, `pandas`, `matplotlib`, `jupyter`
-(o `jupyter` traz `jupyterlab`, `nbconvert`, `nbclient` e `ipykernel`).
-
----
+Dependencies (already in `pyproject.toml`): `pymavlink`, `numpy`, `pandas`, `matplotlib`, `jupyter`
+(`jupyter` pulls in `jupyterlab`, `nbconvert`, `nbclient` and `ipykernel`).
 
 ---
 
-## 3. Arranque rápido
+---
+
+## 3. Quick start
 
 ```bash
 cd argus_v1
 
-uv sync --frozen                           # reconstrói .venv exatamente a partir do uv.lock
-uv run jupyter lab                         # abrir e correr o notebook no browser
+uv sync --frozen                           # rebuild .venv exactly from uv.lock
+uv run jupyter lab                         # open and run the notebook in the browser
 ```
 
-No JupyterLab abre `notebooks/2026-12-23_1650.ipynb` (ensaio de 1 waypoint),
-`notebooks/2026-12-26_1702.ipynb` (missão *survey*) ou
-`notebooks/2026-12-26_1714.ipynb` (4 WPs + SmartRTL), escolhe o kernel
-**"Python 3 (argus_v1 .venv)"** no canto superior direito e faz *Run All*.
-Esse kernel está registado **dentro** do `.venv` (`--sys-prefix`), por isso resolve sempre para o
-ambiente do projeto; o kernel `usv-uv` é equivalente mas vive no perfil do utilizador.
-Sem interação (headless), uma linha:
+In JupyterLab open `notebooks/2026-12-23_1650.ipynb` (1-waypoint trial),
+`notebooks/2026-12-26_1702.ipynb` (survey mission) or
+`notebooks/2026-12-26_1714.ipynb` (4 WPs + SmartRTL), pick the kernel
+**"Python 3 (argus_v1 .venv)"** in the top-right corner and do *Run All*.
+That kernel is registered **inside** the `.venv` (`--sys-prefix`), so it always resolves to the
+project environment; the `usv-uv` kernel is equivalent but lives in the user profile.
+Headless, one line:
 
 ```bash
 uv run jupyter nbconvert --to notebook --execute --inplace \
@@ -41,125 +41,126 @@ uv run jupyter nbconvert --to notebook --execute --inplace \
   notebooks/2026-12-23_1650.ipynb
 ```
 
-> ⚠️ **O `cwd` tem de ser `argus_v1/`.** O notebook usa caminhos relativos
-> (`data/raw/2026-12-23/…`, `data/cache/2026-12-23`). Correndo a partir de outra pasta,
-> o `pymavlink` falha com `FileNotFoundError: data/raw/2026-12-23/pixhawk_6c_00000073.BIN`.
+> ⚠️ **The `cwd` must be `argus_v1/`.** The notebook uses relative paths
+> (`data/raw/2026-12-23/…`, `data/cache/2026-12-23`). Run from any other folder and
+> `pymavlink` fails with `FileNotFoundError: data/raw/2026-12-23/pixhawk_6c_00000073.BIN`.
 
 ---
 
 ---
 
-## 4. Criar o ambiente do zero
+## 4. Building the environment from scratch
 
-Se não existir `pyproject.toml` / `uv.lock` (ex.: clone novo sem lockfile):
+If there is no `pyproject.toml` / `uv.lock` (e.g. a fresh clone without the lockfile):
 
 ```bash
 cd argus_v1
 
-# a) projeto mínimo (só pyproject.toml, sem ficheiros de exemplo)
+# a) minimal project (only pyproject.toml, no sample files)
 uv init --bare --python 3.12 --name usv-log-analysis .
 
-# b) dependências
+# b) dependencies
 uv add pymavlink numpy pandas matplotlib jupyter
 
-# c) registar o kernel DENTRO do .venv (resolve sempre para este ambiente)
+# c) register the kernel INSIDE the .venv (always resolves to this environment)
 uv run python -m ipykernel install --sys-prefix --name python3 \
     --display-name "Python 3 (argus_v1 .venv)"
 ```
 
-Ambiente validado: **Python 3.12.12 · numpy 2.6.0 · pandas 3.1.2 · matplotlib 3.11.2 · pymavlink 2.4.50**.
+Validated environment: **Python 3.12.12 · numpy 2.6.0 · pandas 3.1.2 · matplotlib 3.11.2 · pymavlink 2.4.50**.
 
-Noutra máquina, com `pyproject.toml` + `uv.lock` versionados, basta `uv sync --frozen` (reproduz
-exatamente as mesmas versões) + o registo do kernel — procedimento completo e verificação em **§4b**.
+On another machine, with `pyproject.toml` + `uv.lock` versioned, `uv sync --frozen` (reproduces
+exactly the same versions) + the kernel registration is enough — full procedure and verification in
+**§4b**.
 
 ---
 
 ---
 
-## 4b. Reconstruir o ambiente (reprodução exata)
+## 4b. Rebuilding the environment (exact reproduction)
 
-O ambiente está **fixado por ficheiros versionados**. Noutra máquina, ou depois de apagar o
-`.venv`, o ambiente reconstrói-se sem adivinhar versões:
+The environment is **pinned by versioned files**. On another machine, or after deleting `.venv`,
+it is rebuilt without guessing versions:
 
-| Ficheiro | Papel |
+| File | Role |
 |---|---|
-| `.python-version` | pin do interpretador (`3.12`) — o `uv` descarrega-o sozinho se faltar |
-| `pyproject.toml` | dependências de topo (sem versões) |
-| `uv.lock` | **resolução exata** de todas as 112 dependências transitivas |
-| `requirements.lock.txt` | a mesma resolução em formato `pip`, para quem não tem `uv` |
+| `.python-version` | interpreter pin (`3.12`) — `uv` downloads it on its own if missing |
+| `pyproject.toml` | top-level dependencies (no versions) |
+| `uv.lock` | **exact resolution** of all 112 transitive dependencies |
+| `requirements.lock.txt` | the same resolution in `pip` format, for those without `uv` |
 
 ```bash
 cd argus_v1
 
-uv sync --frozen          # reconstrói .venv exatamente a partir do uv.lock (≈ 30–60 s com cache)
+uv sync --frozen          # rebuild .venv exactly from uv.lock (≈ 30–60 s with cache)
 uv run python -m ipykernel install --sys-prefix --name python3 \
-    --display-name "Python 3 (argus_v1 .venv)"        # kernel que resolve SEMPRE para este .venv
+    --display-name "Python 3 (argus_v1 .venv)"        # kernel that ALWAYS resolves to this .venv
 ```
 
-Notas de execução:
+Execution notes:
 
-- **`--frozen`** = não re-resolve nada; falha em vez de instalar versões diferentes. Usa `uv sync`
-  (sem `--frozen`) apenas se quiseres atualizar deliberadamente.
-- **Offline**: `uv sync --frozen --offline` (usa só a cache local, `~/.cache/uv`).
-- **Sem `uv`**: `python3.12 -m venv .venv && .venv/bin/pip install -r requirements.lock.txt`.
-- **Regenerar o lock** depois de mudar dependências: `uv lock` → `uv export --frozen --no-hashes
+- **`--frozen`** = re-resolve nothing; it fails instead of installing different versions. Use
+  `uv sync` (without `--frozen`) only if you deliberately want to update.
+- **Offline**: `uv sync --frozen --offline` (local cache only, `~/.cache/uv`).
+- **Without `uv`**: `python3.12 -m venv .venv && .venv/bin/pip install -r requirements.lock.txt`.
+- **Regenerating the lock** after changing dependencies: `uv lock` → `uv export --frozen --no-hashes
   --no-dev -o requirements.lock.txt`.
-- `.venv/` está no `.gitignore` e **nunca** deve ser versionado — o lock é a fonte de verdade.
+- `.venv/` is in `.gitignore` and must **never** be versioned — the lock is the source of truth.
 
-### Verificação (checklist de 3 comandos)
+### Verification (3-command checklist)
 
 ```bash
 uv run python -c "import sys,numpy,pandas,matplotlib,pymavlink;print(sys.executable,numpy.__version__,pandas.__version__)"
-# esperado: .../argus_v1/.venv/bin/python  2.6.0  3.1.2
+# expected: .../argus_v1/.venv/bin/python  2.6.0  3.1.2
 
 uv run python analysis/metrics.py --run 2026-12-26_1637   # metrics/2026-12-26_1637.json + figures/2026-12-26_1637/
-uv run python analysis/builders/build_2026-12-23_1650.py  # imprime: kernel python3 -> .../argus_v1/.venv/bin/python
-uv run python analysis/check.py                           # links, tabelas e cobertura
+uv run python analysis/builders/build_2026-12-23_1650.py  # prints: kernel python3 -> .../argus_v1/.venv/bin/python
+uv run python analysis/check.py                           # links, tables and coverage
 ```
 
-Se a linha `kernel python3 -> …` terminar em `.venv/bin/python`, o kernel está a resolver para o
-ambiente do projeto. Cada `analysis/builders/build_<run_id>.py` **verifica-o com um `assert`** e
-aborta se o kernel apontar para outro interpretador.
+If the `kernel python3 -> …` line ends in `.venv/bin/python`, the kernel is resolving to the project
+environment. Every `analysis/builders/build_<run_id>.py` **checks it with an `assert`** and aborts
+if the kernel points at another interpreter.
 
-### Se o `.venv` ficar inconsistente
+### If the `.venv` becomes inconsistent
 
-Sintoma típico: `Error executing Jupyter command 'nbconvert': [Errno 2] No such file or directory`
-logo a seguir a **mover/renomear a pasta do projeto** — os *shebangs* em `.venv/bin/*` guardam
-caminhos absolutos. Correção:
+Typical symptom: `Error executing Jupyter command 'nbconvert': [Errno 2] No such file or directory`
+right after **moving/renaming the project folder** — the *shebangs* in `.venv/bin/*` store absolute
+paths. Fix:
 
 ```bash
 rm -rf .venv && uv sync --frozen
-uv run python -m ipykernel install --sys-prefix --name python3      # re-regista o kernel
-uv run python -m ipykernel install --user    --name usv-uv          # (opcional) kernel "Python (USV uv)"
+uv run python -m ipykernel install --sys-prefix --name python3      # re-registers the kernel
+uv run python -m ipykernel install --user    --name usv-uv          # (optional) "Python (USV uv)" kernel
 ```
 
-Se o `rm -rf .venv` falhar com `Directory not empty` num mount FUSE (`/mnt/shared`), há um **kernel
-Jupyter órfão** a segurar os `.so` (ficheiros `.fuse_hidden*`):
+If `rm -rf .venv` fails with `Directory not empty` on a FUSE mount (`/mnt/shared`), there is an
+**orphaned Jupyter kernel** holding the `.so` files (`.fuse_hidden*` files):
 
 ```bash
-ps -eo pid,cmd | grep -i ipykernel      # mata PIDs que apontem para o caminho antigo
+ps -eo pid,cmd | grep -i ipykernel      # kill PIDs pointing at the old path
 mv .venv .venv.broken && uv sync --frozen && rm -rf .venv.broken
 ```
 
 ---
 
-## 5. Formas de correr o notebook
+## 5. Ways of running the notebook
 
-### A. JupyterLab (interativo — recomendado)
+### A. JupyterLab (interactive — recommended)
 
 ```bash
 cd argus_v1
 uv run jupyter lab
 ```
-Kernel: **"Python (USV uv)"**. O notebook está marcado como `python3` (portável), por isso a
-primeira vez tens de trocar de kernel à mão.
+Kernel: **"Python (USV uv)"**. The notebook is marked `python3` (portable), so the first time you
+have to switch kernels by hand.
 
 ### B. VS Code / Cursor
 
-Abrir a pasta `argus_v1` — a extensão Jupyter deteta o `.venv` e propõe
-`.venv/bin/python` como kernel. Não é preciso `uv run`.
+Open the `argus_v1` folder — the Jupyter extension detects the `.venv` and offers
+`.venv/bin/python` as the kernel. No `uv run` needed.
 
-### C. Headless, regravando o próprio notebook
+### C. Headless, rewriting the notebook itself
 
 ```bash
 cd argus_v1
@@ -168,7 +169,7 @@ uv run jupyter nbconvert --to notebook --execute --inplace \
   notebooks/2026-12-23_1650.ipynb
 ```
 
-Para uma cópia (sem tocar no original):
+For a copy (leaving the original untouched):
 
 ```bash
 uv run jupyter nbconvert --to notebook --execute \
@@ -176,30 +177,30 @@ uv run jupyter nbconvert --to notebook --execute \
   notebooks/2026-12-23_1650.ipynb
 ```
 
-### D. Exportar para HTML (anexo do relatório)
+### D. Export to HTML (report attachment)
 
 ```bash
 uv run jupyter nbconvert --to html notebooks/2026-12-23_1650.ipynb
 ```
 
-**Tempo esperado:** ~15 s com cache presente; **2–3 min** se a cache for apagada
-(re-parse de 140 MB / 3.26 M mensagens).
+**Expected time:** ~15 s with the cache present; **2–3 min** if the cache was deleted
+(re-parse of 140 MB / 3.26 M messages).
 
 ---
 
 ---
 
-## 10. Problemas comuns
+## 10. Common problems
 
-| Sintoma | Causa / solução |
+| Symptom | Cause / fix |
 |---|---|
-| `FileNotFoundError: data/raw/2026-12-23/pixhawk_6c_00000073.BIN` | `cwd` errado. `cd argus_v1` antes de correr. |
-| `ModuleNotFoundError: pymavlink` / `pandas` | Kernel antigo (do sistema). Trocar para **"Python (USV uv)"** ou `uv sync`. |
-| `KernelNotFound` / kernel não aparece | `uv run python -m ipykernel install --user --name usv-uv --display-name "Python (USV uv)"` |
-| `VIRTUAL_ENV=… does not match .venv` | Tens outro venv ativo. `deactivate`, ou usar `uv run --active`. |
-| Notebook demora 2–3 min | Cache ausente → está a fazer parse do `.BIN`. Normal na 1.ª vez. |
-| `Unable to import Axes3D` | Aviso benigno do matplotlib. Ignorar. |
-| `Kernel is running over TCP without encryption` | Normal em execução local/headless. Ignorar. |
-| Valores diferentes dos da secção 9 | Cache de outra sessão/dia → `rm -rf data/cache/2026-12-23` e repetir. |
+| `FileNotFoundError: data/raw/2026-12-23/pixhawk_6c_00000073.BIN` | wrong `cwd`. `cd argus_v1` before running. |
+| `ModuleNotFoundError: pymavlink` / `pandas` | old (system) kernel. Switch to **"Python (USV uv)"** or `uv sync`. |
+| `KernelNotFound` / kernel not listed | `uv run python -m ipykernel install --user --name usv-uv --display-name "Python (USV uv)"` |
+| `VIRTUAL_ENV=… does not match .venv` | another venv is active. `deactivate`, or use `uv run --active`. |
+| Notebook takes 2–3 min | cache missing → it is parsing the `.BIN`. Normal the first time. |
+| `Unable to import Axes3D` | benign matplotlib warning. Ignore. |
+| `Kernel is running over TCP without encryption` | normal in local/headless execution. Ignore. |
+| Values differ from section 9 | cache from another session/day → `rm -rf data/cache/2026-12-23` and repeat. |
 
 ---

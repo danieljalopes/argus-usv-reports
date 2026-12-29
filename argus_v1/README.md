@@ -106,5 +106,6 @@ The raw commands underneath `make` are listed in [`docs/methodology.md`](docs/me
 | [`data/README.md`](data/README.md) | provenance of the `.BIN`/`.tlog` files (sha256, windows, how to recompute the cache) |
 | [`reports/2026-12-29_USV_campaign_synthesis.md`](reports/2026-12-29_USV_campaign_synthesis.md) | the campaign synthesis and the list of open actions |
 
-*Language:* the reports, notebooks and this README are in English; the two `docs/` guides and
-`data/README.md` are still in Portuguese (translation pending).
+*Language:* the whole repository — reports, notebooks, `docs/`, `data/README.md`, code comments and
+commit messages — is in English. The only Portuguese remaining is quoted source material where the
+original wording matters (e.g. the operator's own notes).

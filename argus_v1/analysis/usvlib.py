@@ -72,7 +72,7 @@ def load(s: dict, name: str) -> pd.DataFrame:
         build_cache(s)
     if not csv.exists():
         raise FileNotFoundError(
-            f'{P.rel(csv)} não existe — a mensagem {name!r} não está no .BIN '
+            f'{P.rel(csv)} does not exist — message {name!r} is not in the .BIN '
             f'de {s["cache"]}; ver MSGS em analysis/usvlib.py')
     return pd.read_csv(csv)
 

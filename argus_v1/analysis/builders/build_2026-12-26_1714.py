@@ -379,7 +379,7 @@ a = pos[(pos.t >= A0) & (pos.t <= A1)]     # part A
 b = pos[(pos.t >= B0) & (pos.t <= B1)]     # part B
 def path_len(d):
     return float(np.hypot(np.diff(d.E), np.diff(d.N)).sum())
-def path_dop(g):                      # integral da velocidade GNSS: sem o ruido de posicao
+def path_dop(g):                      # GNSS speed integral: free of the position noise
     return float(np.sum(g.Spd.values * np.diff(g.t.values, prepend=g.t.iloc[0])))
 _gg = logs['GPS']                              # o dict `gps` directo so existe a partir da §4
 ga = _gg[(_gg.t >= A0) & (_gg.t <= A1)]
@@ -1195,4 +1195,4 @@ nb.metadata['kernelspec'] = {'display_name': 'Python 3 (argus_v1 .venv)', 'langu
 nb.metadata['language_info'] = {'name': 'python', 'version': '3.12'}
 
 out = P.NOTEBOOKS / '2026-12-26_1714.ipynb'
-nbk.build_and_execute(nb, out, P.ROOT)      # ids estáveis, kernel do .venv, sem timings
+nbk.build_and_execute(nb, out, P.ROOT)      # stable ids, .venv kernel, no timings

@@ -2,5 +2,5 @@
 __pycache__/
 .ipynb_checkpoints/
 
-# derivado dos .BIN: regenera-se com `make metrics` (~2 min). Ver data/README.md.
+# derived from the .BIN files: rebuilt by `make metrics` (~30 s). See data/README.md.
 data/cache/

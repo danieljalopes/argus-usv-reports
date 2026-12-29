@@ -1010,4 +1010,4 @@ nb.metadata['kernelspec'] = {'display_name': 'Python 3 (argus_v1 .venv)', 'langu
 nb.metadata['language_info'] = {'name': 'python', 'version': '3.12'}
 
 out = P.NOTEBOOKS / '2026-12-23_1654.ipynb'
-nbk.build_and_execute(nb, out, P.ROOT)      # ids estáveis, kernel do .venv, sem timings
+nbk.build_and_execute(nb, out, P.ROOT)      # stable ids, .venv kernel, no timings
