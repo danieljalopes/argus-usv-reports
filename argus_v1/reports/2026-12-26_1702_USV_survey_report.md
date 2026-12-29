@@ -61,6 +61,13 @@
 > "current conditions" (quantified independently in §6 at ≈ 1 cm/s, i.e. 5 % of boat speed).
 > Quantitative statements come from the `.BIN`/`.tlog`, never from the video.
 >
+> **Timebase (added 2026-12-29).** Anchored on the event the author identified: **the mission start at
+> `00:37`**, which the log places at **`17:02:35.2` UTC** (`MANUAL` → `AUTO`). Hence
+> **`00:00` (video) = `17:01:58.2` UTC**, `UTC = video + 17 min 01.98 s`. Portugal is on
+> **WET = UTC+0** in December; the anchor is read by eye, so the video column is good to about
+> **±2 s** and exists to find the moment in the footage, not to date the log. The 37 s of footage
+> before the anchor carry the upload of the nine-item plan, with the boat still disarmed in `MANUAL`.
+>
 > *Video description: none published (author confirmed, 2026-12-29). See Appendix B.*
 
 ### Environmental Conditions
@@ -116,19 +123,23 @@ flight with no survey data**, and the geometry would have produced at most one i
 
 ### Event Timeline
 
-| Time (UTC) | `t` [s] | Event | Note |
-|---|---|---|---|
-| 17:02:20.4 | 2157.2 | `Flight plan received` / `New mission` | 9 items, `MIS_TOTAL = 9` |
-| — | — | *(vehicle already armed since 16:37:30)* | no separate arming for this run |
-| 17:02:35.2 | 2172.0 | **`AUTO` engaged**, item 1 `NAV_TAKEOFF` (at home) | mode `MANUAL`(0) → `AUTO`(10) at `t` = 2171.96 |
-| 17:05:01.5 | 2318.2 | **item 2 reached** (`Reached waypoint #2`) | first leg: 146.2 s, 29.4 m planned |
-| 17:06:08.0 | 2384.7 | **item 3 reached**, item 4 `CAM_TRIGG_DIST 10 m` | trigger window **opens** |
-| 17:06:53.4 | 2430.1 | **item 5 reached**, item 6 `CAM_TRIGG_DIST 0 m` | trigger window **closes** (45.4 s, 7.8 m) |
-| 17:07:53.9 | 2490.6 | **item 7 reached**, item 8 `NAV_RETURN_TO_LAUNCH` | all 4 waypoints done, 4 min 39 s after `AUTO` |
-| 17:09:18.5 | 2575.2 | **`Mission Complete`** | 84.6 s return; mode **remains `AUTO`** |
-| 17:13:53.4 | 2850.4 | `Throttle disarmed` | 4 min 35 s after mission complete, still in `AUTO` |
-| 17:14:47 | 2903.8 | re-armed (`Arming Checks Disabled`) | preparation for the 17:15 run |
-| 17:15:04.9 | 2921.7 | mode → `MANUAL` (operator) | handover between blocks #2 and #3 |
+| Time (UTC) | Video | `t` [s] | Event | Note |
+|---|---|---|---|---|
+| 17:02:20.4 | `[00:22]` | 2157.2 | `Flight plan received` / `New mission` | 9 items, `MIS_TOTAL = 9` |
+| — | — | — | *(vehicle already armed since 16:37:30)* | no separate arming for this run |
+| 17:02:35.2 | `[00:37]` | 2172.0 | **`AUTO` engaged**, item 1 `NAV_TAKEOFF` (at home) | mode `MANUAL`(0) → `AUTO`(10) at `t` = 2171.96 **Video anchor** |
+| 17:05:01.5 | `[03:03]` | 2318.2 | **item 2 reached** (`Reached waypoint #2`) | first leg: 146.2 s, 29.4 m planned |
+| 17:06:08.0 | `[04:10]` | 2384.7 | **item 3 reached**, item 4 `CAM_TRIGG_DIST 10 m` | trigger window **opens** |
+| 17:06:53.4 | `[04:55]` | 2430.1 | **item 5 reached**, item 6 `CAM_TRIGG_DIST 0 m` | trigger window **closes** (45.4 s, 7.8 m) |
+| 17:07:53.9 | `[05:56]` | 2490.6 | **item 7 reached**, item 8 `NAV_RETURN_TO_LAUNCH` | all 4 waypoints done, 4 min 39 s after `AUTO` |
+| 17:09:18.5 | `[07:20]` | 2575.2 | **`Mission Complete`** | 84.6 s return; mode **remains `AUTO`** |
+| 17:13:53.4 | `[11:55]` | 2850.4 | `Throttle disarmed` | 4 min 35 s after mission complete, still in `AUTO` |
+| 17:14:47 | `[12:49]` | 2903.8 | re-armed (`Arming Checks Disabled`) | preparation for the 17:15 run |
+| 17:15:04.9 | `[13:07]` | 2921.7 | mode → `MANUAL` (operator) | handover between blocks #2 and #3 |
+
+*The **Video** column is `mm:ss` in <https://www.youtube.com/watch?v=5DKqNXcfxIc>, from
+`video = UTC − 17 min 01.98 s` (§1); the dash marks the row that is not a single event — the vehicle
+was already armed from the 16:37 run.*
 
 The run inherits the 16:37 session state: **no new arming, no reboot, no parameter write** between
 the two missions (a single boot for the whole log, `t = 0` at **16:26:23.2**).
