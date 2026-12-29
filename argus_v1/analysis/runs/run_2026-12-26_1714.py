@@ -67,6 +67,15 @@ def run():
         'planned_legs_m': [round(x, 2) for x in planned], 'planned_total_m': round(sum(planned), 2),
         'path_a_m': round(pa, 2), 'path_b_m': round(pb, 2),
         'ratio_a': round(pa / sum(planned), 2),
+        # O `path_len` soma |Δposição| a 50 Hz e por isso soma também o ruído de
+        # posição (~20 % neste traço lento). `path_from_speed` integra a velocidade
+        # GNSS (Doppler), que não tem esse viés: é a medida honesta do percorrido.
+        'path_a_doppler_m': round(U.path_from_speed(ga), 2),
+        'path_b_doppler_m': round(U.path_from_speed(gb), 2),
+        'ratio_a_doppler': round(U.path_from_speed(ga) / sum(planned), 2),
+        'ratio_b_doppler': round(U.path_from_speed(gb) / U.path_from_speed(ga), 2),
+        'path_jitter_m': round(pa - U.path_from_speed(ga), 2),
+        'path_jitter_pct': round(100 * (pa - U.path_from_speed(ga)) / U.path_from_speed(ga), 0),
         'closed_loop_m': round(U.dist_m(PLAN[1], PLAN[5], lat), 2),
         'spd_a_mean': round(float(ga.Spd.mean()), 3), 'spd_a_max': round(float(ga.Spd.max()), 3),
         'spd_b_mean': round(float(gb.Spd.mean()), 3), 'spd_b_max': round(float(gb.Spd.max()), 3),
@@ -111,9 +120,11 @@ def run():
         tt = U.win(thr, t0 + 0.35 * d, t0 + 0.75 * d)
         rr = U.win(rcou, t0 + 0.35 * d, t0 + 0.75 * d)
         pl = U.path_len(U.win(pos, t0, t1), lat)
+        pd_ = U.path_from_speed(U.win(gps, t0, t1))
         legs.append(dict(
             leg=i + 1, dur=round(d, 1), n=int(len(wc)),
             plan_m=round(planned[i], 2), path_m=round(pl, 2), ratio=round(pl / planned[i], 2),
+            path_dop_m=round(pd_, 2), ratio_dop=round(pd_ / planned[i], 2),
             brg=round(float(w.brg_deg.median()), 1),
             h_mean=round(float(wc.h_err.mean()), 1) if len(wc) else None,
             h_rms=round(float(np.sqrt((wc.h_err ** 2).mean())), 1) if len(wc) else None,

@@ -164,13 +164,21 @@ risk that its own reports have already priced.
 * **17:02 "survey"**: `CAM1_TYPE = 0`, so no camera backend existed; `DO_SET_CAM_TRIGG_DIST` was
   written to nothing, the trigger window covered a single 7.78 m leg, and no `CAM` message was ever
   emitted (D1–D3). A correct flight of an impossible mission.
-* **17:15**: `WP_RADIUS = 3 m` on 6–9 m legs — 33–48 % of the leg — and the path ratio is ×1.37 (E1).
-  *Correction (2026-12-29, measured):* the legs do **not** end at the 3 m radius. In every mission of
-  the campaign `WpDist` falls through 3 m and the firmware declares arrival at **0.04–0.21 m**, i.e.
-  the hull is driven onto the point; the ×1.37 is **overshoot-and-return**, not corner cutting, and
-  rescaling `WP_RADIUS` would change nothing. What remains true — and remains a plan defect — is the
-  second half: there is no `NAV_RETURN_TO_LAUNCH`, so the round trip existed only because an operator
-  clicked `SMART_RTL` 10 s after `Mission Complete` (E4).
+* **17:15**: `WP_RADIUS = 3 m` on 6–9 m legs — 33–48 % of the leg — was reported as the cause of a
+  ×1.37 path/plan ratio (E1). **Both halves of that claim are now withdrawn** (measured 2026-12-29):
+  * the legs do **not** end at the 3 m radius. In every mission of the campaign `WpDist` falls
+    through 3 m and the firmware declares arrival at **0.03–0.21 m**, and the furthest the hull ever
+    goes past a waypoint is **0.09 m** — not corner cutting, not overshoot-and-return either. The
+    radius is never used, so rescaling it changes nothing;
+  * the ×1.37 itself was **measurement, not motion**: `path_len` sums |Δposition| between 50 Hz `POS`
+    samples and this 0.17 m/s trace adds **6.57 m (19 %)** of position noise. The Doppler integral
+    gives **33.75 m against 29.51 m planned ⇒ ×1.14**, of which what remains is the turn-in arc on
+    6–9 m legs (leg 2, the only one not entered through a course reversal, is **×0.99**).
+  The caveat is general: **every path/plan ratio in this campaign was computed with the same 50 Hz
+  estimator** and is inflated by a comparable amount; they must be recomputed from `GPS.Spd` before
+  being compared across flights. What remains true of the plan, and remains a defect, is the second
+  half of the item: there is no `NAV_RETURN_TO_LAUNCH`, so the round trip existed only because an
+  operator clicked `SMART_RTL` 10 s after `Mission Complete` (E4).
 
 The common root: **mission plans were re-used across geometries without re-deriving their geometry**
 (trigger distance, leg length, whether a return was included), and payload configuration was assumed
@@ -214,7 +222,7 @@ closed or explained, leaving **15 open**.
 | 6 | Thrust asymmetry ∝ throttle, 8.05 µs/% | A2 ≡ B2 ≡ C2 | quantified, unfixed | High (as a confounder) |
 | 7 | Survey payload not configured (`CAM1_TYPE = 0`) | D1 | **OPEN** | High (objective) |
 | 8 | Survey geometry / trigger distance | D2 ≡ D3 | **OPEN** | Medium |
-| 9 | Waypoint acceptance is **not** the parametrised `WP_RADIUS` (legs end at 0.04–0.21 m) | A8 ≡ B7 ≡ E1 | **measured, mechanism withdrawn** | Low (documentation) |
+| 9 | Waypoint acceptance is **not** the parametrised `WP_RADIUS` (legs end at 0.03–0.21 m) | A8 ≡ B7 ≡ E1 | **measured, mechanism withdrawn** | Low (documentation) |
 | 10 | Manual stick exceeds `MOT_THR_MAX` | E2 | **OPEN** (new) | Medium |
 | 11 | Speed command undershoots by 19–23 %; `CRUISE_*` inconsistent | A6 ≡ E5 | **OPEN** | Medium |
 | 12 | Plan does not recover the vehicle itself | E4 | OPEN (deliberate) | Low |
@@ -241,28 +249,32 @@ executed.
 2. **Recovery procedure + post-mission behaviour**: `MIS_DONE_BEHAVE = 2` (or an RTL item),
    auto-disarm verified in SITL, `MANUAL → disarm → power down` on the checklist. *(C4/E3/E4)*
 3. **Re-enable arming checks**; arm in `MANUAL`; no `AUTO` until `GPS.Status = 4`. *(C7/C5)*
-4. **Determine which parameter actually ends a leg** — `WP_RADIUS = 3 m` is demonstrably not it
-   (arrival at 0.04–0.21 m), so the “rescale `WP_RADIUS`” action is withdrawn until the governing
+4. **Fix the path-length estimator before any further tracking claim**: rewrite `usvlib.path_len` (or
+   the tables that use it) to report the **`GPS.Spd` integral** alongside the 50 Hz sum. Measured on
+   the 17:15 run, the 50 Hz sum inflates a slow trace by **19 %** (40.32 vs 33.75 m), and every
+   path/plan ratio of the campaign came from it. *(E1, revised; cheaper than any flight)*
+5. **Determine which parameter actually ends a leg** — `WP_RADIUS = 3 m` is demonstrably not it
+   (arrival at 0.03–0.21 m), so the “rescale `WP_RADIUS`” action is withdrawn until the governing
    parameter is identified on a bench with `MIS_*` logging. *(E1, revised)*
-5. **Bench `MOT_THR_MAX` in `MANUAL`**; either make the cap bound the stick or document that it does
+6. **Bench `MOT_THR_MAX` in `MANUAL`**; either make the cap bound the stick or document that it does
    not. *(E2)*
-6. **Reconcile `FS_ACTION` with observed behaviour** — fix or document. *(C6/B5)*
+7. **Reconcile `FS_ACTION` with observed behaviour** — fix or document. *(C6/B5)*
 
 **P1 — one bench session.**
 
-7. Static thrust per side + `SERVOx_TRIM` audit + thruster squaring → attribute the 8.05 µs/% law. *(C2)*
-8. Compass-mot calibration with thrusters energised; log `MAG`/`MAG2`/`XKF3` on the next flight. *(C1)*
-9. Speed loop: `ATC_SPEED_I` up and/or recalibrate `CRUISE_THROTTLE`/`CRUISE_SPEED`, so commanded ≈
+8. Static thrust per side + `SERVOx_TRIM` audit + thruster squaring → attribute the 8.05 µs/% law. *(C2)*
+9. Compass-mot calibration with thrusters energised; log `MAG`/`MAG2`/`XKF3` on the next flight. *(C1)*
+10. Speed loop: `ATC_SPEED_I` up and/or recalibrate `CRUISE_THROTTLE`/`CRUISE_SPEED`, so commanded ≈
    actual within ±10 %. *(A6/E5)*
-10. Camera backend + a survey geometry with computable coverage — only if payload work continues. *(D1–D3)*
+11. Camera backend + a survey geometry with computable coverage — only if payload work continues. *(D1–D3)*
 
 **P2 — the next flight campaign, in this order.**
 
-11. Same mission flown twice, then **in reverse order** — the decisive test that the residual CTE is
+12. Same mission flown twice, then **in reverse order** — the decisive test that the residual CTE is
     turn-direction dependent. *(report 3, step 4)*
-12. `SMART_RTL` on an outbound ≥ 100 m with ≥ 6 corners — the 300-point buffer test. *(E4 follow-on)*
-13. RTK and a water-speed sensor **before** any accuracy or current claim. *(reports 3, 4, 5)*
-14. Keep the **30 s full-stick segment** at the end of every session as the current/voltage reference.
+13. `SMART_RTL` on an outbound ≥ 100 m with ≥ 6 corners — the 300-point buffer test. *(E4 follow-on)*
+14. RTK and a water-speed sensor **before** any accuracy or current claim. *(reports 3, 4, 5)*
+15. Keep the **30 s full-stick segment** at the end of every session as the current/voltage reference.
     *(report 5 §7.5 — the single most informative addition of the campaign)*
 
 ---
@@ -297,15 +309,15 @@ one closure — is the actual blocker.
 
 ## 8. The three experiments that would settle the open questions
 
-1. **The mount fix, re-flown.** Re-seat the Pixhawk, fly one 3-WP mission, re-measure
+2. **The mount fix, re-flown.** Re-seat the Pixhawk, fly one 3-WP mission, re-measure
    `sd(ATT.Yaw − GPS.GCrs)` and the within-leg ramp. Success: **sd ≤ 9°** (the 23 Dec value) with no
    ramp. This single flight re-qualifies or re-writes the heading conclusions of three reports and
    unlocks item 13 of §5.
-2. **The reverse-order mission.** Same plan, same water, legs traversed in the opposite direction.
+3. **The reverse-order mission.** Same plan, same water, legs traversed in the opposite direction.
    If residual CTE is turn-direction dependent — which the asymmetry law predicts it is — the corner
    error moves to the other side and the *cause* is separated from the geometry. Cheapest decisive
    test in the campaign, and it needs no hardware.
-3. **SmartRTL at range.** Outbound ≥ 100 m with ≥ 6 corners, so the 300-point path buffer is exercised
+4. **SmartRTL at range.** Outbound ≥ 100 m with ≥ 6 corners, so the 300-point path buffer is exercised
    near its limit and the retrace law is tested outside the 40 m regime where it was measured.
 
 Everything else — RTK, water-speed sensor, endurance, envelope — is a *capability acquisition*, not a

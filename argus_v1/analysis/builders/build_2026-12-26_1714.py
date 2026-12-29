@@ -338,10 +338,11 @@ before any number is computed.
 
 **What this run shows.**
 
-* **Part A: 40.32 m flown against 29.51 m planned ⇒ ×1.37.** That is the largest path/plan ratio of
-  the campaign, and §4 shows it is **geometry**: four legs of 6–9 m with `WP_RADIUS = 3 m` and
-  `TURN_RADIUS = 0.9 m`.
-* **Part B: 42.10 m of retrace for a 40.32 m outbound ⇒ ×1.04.** The return is 4 % longer than the
+* **Part A: 33.75 m flown against 29.51 m planned ⇒ ×1.14** by the Doppler integral — and 40.32 m by
+  summing 50 Hz positions, the ×1.37 that version 1.0 of the report quoted. The 6.57 m between the
+  two estimators is **position noise, not motion**: §4 does the leg-by-leg split, and what remains is
+  the turn-in arc of 6–9 m legs with `TURN_RADIUS = 0.9 m`.
+* **Part B: 34.39 m of retrace for a 33.75 m outbound ⇒ ×1.02.** The return is 2 % longer than the
   outbound it is copying, which is the price of re-flattening each corner.
 * The closed loop **home → item 4** is **17.56 m**, so part A ends almost where it started — but
   *by geometry*, not by design: the plan never asked it to come back.
@@ -378,9 +379,16 @@ a = pos[(pos.t >= A0) & (pos.t <= A1)]     # part A
 b = pos[(pos.t >= B0) & (pos.t <= B1)]     # part B
 def path_len(d):
     return float(np.hypot(np.diff(d.E), np.diff(d.N)).sum())
+def path_dop(g):                      # integral da velocidade GNSS: sem o ruido de posicao
+    return float(np.sum(g.Spd.values * np.diff(g.t.values, prepend=g.t.iloc[0])))
+_gg = logs['GPS']                              # o dict `gps` directo so existe a partir da §4
+ga = _gg[(_gg.t >= A0) & (_gg.t <= A1)]
+gb = _gg[(_gg.t >= B0) & (_gg.t <= B1)]
 pa, pb = path_len(a), path_len(b)
-print(f"part A path {pa:.2f} m vs {sum(planned):.2f} m planned -> x{pa/sum(planned):.2f}")
-print(f"part B path {pb:.2f} m vs {pa:.2f} m outbound     -> x{pb/pa:.2f}")
+dop_a, dop_b = path_dop(ga), path_dop(gb)
+print(f"part A path {pa:.2f} m (50 Hz) / {dop_a:.2f} m (Doppler) vs {sum(planned):.2f} m planned"
+      f" -> x{pa/sum(planned):.2f} / x{dop_a/sum(planned):.2f}")
+print(f"part B path {pb:.2f} m (50 Hz) / {dop_b:.2f} m (Doppler) vs outbound -> x{pb/pa:.2f} / x{dop_b/dop_a:.2f}")
 print(f"closed loop home -> item 4 (plan to plan): {dist_m(PLAN[0], PLAN[4]):.2f} m")
 both = pos[(pos.t >= A0) & (pos.t <= B1)]
 print(f"extent of both parts: N-S {both.N.max()-both.N.min():.1f} m, E-W {both.E.max()-both.E.min():.1f} m")
@@ -412,8 +420,8 @@ cells.append(md("""### Reading these plots
 
 | Quantity | Value | Reading |
 |---|---|---|
-| Part A path / plan | **40.32 / 29.51 m = ×1.37** | ❌ as a tracking figure, ✅ as geometry (see §4) |
-| Part B path / outbound | **42.10 / 40.32 m = ×1.04** | ✅ a 4 % premium for re-flattening corners |
+| Part A path / plan | **33.75 / 29.51 m = ×1.14** (Doppler) · ×1.37 by 50 Hz samples | ✅ as geometry; the ×1.37 is 19 % noise (see §4) |
+| Part B path / outbound | **34.39 / 33.75 m = ×1.02** (Doppler) · ×1.04 by 50 Hz samples | ✅ a 2 % premium for re-flattening corners |
 | Closed loop home → item 4 | **17.56 m** | the plan never closes it; see E4 |
 | Extent, both parts | ≈ **21 m × 12 m** (E-W × N-S) | the same reservoir basin as the whole day |
 
@@ -423,9 +431,10 @@ bearing-to-home line — a straight line would cut the corner at item 3 and land
 entirely. SmartRTL reproduced **a path**, and §5 puts a number on how faithfully.
 
 **Left panel, the honest caveat.** The ×1.37 on part A looks like a tracking failure and is not:
-each leg is only 7–10 turn radii long (6–9 m legs, 0.9 m turn radius), so the boat spends most of
-every leg turning into or out of it. §4 quantifies it leg by leg, and leg 2 — the one that starts
-nearly on bearing — runs at ×1.31 with **0.086 m** CTE RMS.
+19 % of it is the 50 Hz position noise inside the path sum, and most of the rest is turning. Each leg
+is only 7–10 turn radii long (6–9 m legs, 0.9 m turn radius), so the boat spends much of every leg
+turning into or out of it. §4 quantifies it leg by leg, and leg 2 — the one that starts nearly on
+bearing — runs at **×0.99** by Doppler with **0.086 m** CTE RMS: a straight line.
 
 **Do not read accuracy from here.** ~1 m of DGPS scatter; §4 and §6 quantify tracking from
 `NTUN.XTrack` and heading from `GPS.GCrs`.
@@ -460,13 +469,14 @@ flown path.
 
 **What to look for.**
 
-* **The per-leg table is the whole argument of E1.** Path/plan is 1.58 on the leg entered 123° off
-  bearing, and 1.30–1.31 on the two legs that begin and end nearly on bearing. The excess distance is
-  the boat turning, not the boat wandering.
-* **`WP_RADIUS = 3 m` on legs of 6.2–9.0 m** means a waypoint is declared "reached" when the boat is
-  **33–48 % of a leg away**. That parameter was correct for the 29 m legs of `USV-20261226-02`
-  (10 % of a leg); carried over unchanged to these legs it is E1, and it is the entire explanation of
-  the ×1.37.
+* **The per-leg table is the whole argument, and it killed E1.** By Doppler, path/plan is **1.50** on
+  the leg entered 123° off bearing, **1.07–1.08** on the two legs that begin and end nearly on
+  bearing, and **0.99** on the leg entered without a course reversal. The excess distance is the boat
+  turning, not the boat wandering — and not the accept radius.
+* **`WP_RADIUS = 3 m` on legs of 6.2–9.0 m never takes effect.** The radius would be 33–48 % of a leg,
+  but the firmware declares arrival at **0.03–0.10 m** on these four legs and the track goes at most
+  **0.09 m** past a waypoint: the configuration is incoherent (it was set for 29 m legs and is 10 %
+  of one there) yet it truncates nothing. E1, as an explanation of the path ratio, is withdrawn.
 * **Speed is biased low, consistently (E5).** Commanded 0.145 against `WP_SPEED = 0.18` is −19 %; the
   17:02 run was −23 %. With `ATC_SPEED_I = 0.2` the integrator cannot close a 20 % error inside a
   45 s leg, so the loop runs on its `CRUISE_THROTTLE = 29 %` feedforward and undershoots forever.
@@ -503,6 +513,7 @@ for i in range(4):
     g_ = gps[(gps.t >= t0) & (gps.t <= t1)]
     rows.append(dict(leg=i+1, dur=round(d,1), plan=round(planned[i],2),
                      path=round(path_len(sl),2), ratio=round(path_len(sl)/planned[i],2),
+                     dop=round(path_dop(g_),2), ratio_dop=round(path_dop(g_)/planned[i],2),
                      brg=round(float(w.brg_deg.median()),1),
                      h_rms=round(float(np.sqrt((wc.h_err**2).mean())),1),
                      cte_rms=round(float(np.sqrt((w.XTrack**2).mean())),3),
@@ -551,12 +562,14 @@ cells.append(md("""### Reading these numbers
 | 3 | 50.9 | 8.96 | 11.61 | 1.30 | 56.8° | **10.9°** | 0.197 | 0.489 | 0.189 | 11.49 % | +90.9 µs |
 | 4 | 46.6 | 6.71 | 8.89 | 1.33 | 326.8° | 37.3° | 0.235 | 0.466 | 0.156 | 9.47 % | +74.8 µs |
 
-**E1 — the ×1.37 is the waypoint radius, not the controller.** On a 6.2 m leg, `WP_RADIUS = 3 m`
-lets the boat declare arrival **half a leg early**, so each corner is entered with a 3 m credit and
-cut. Add a 0.9 m turn radius and a 100–130° course change at every corner and a 1.3–1.6× path/plan
-ratio is arithmetically unavoidable. The evidence that this is geometry and not error: **leg 2 runs
-at ×1.31 with 0.086 m CTE RMS** — same boat, same controller, one leg that happens to start on
-bearing. The fix is a parameter, not a tune: `WP_RADIUS ≤ ⅓ × shortest leg` (≈ 1.5 m here).
+**E1, withdrawn — the ratio is measurement and geometry, not the waypoint radius.** The claim was
+that `WP_RADIUS = 3 m` lets the boat declare arrival half a leg early and cut each corner. The log
+refutes it: `WpDist` falls straight through 3 m and arrival is declared at **0.03–0.10 m**, with the
+track never more than **0.09 m** past a waypoint — nothing is cut. And 19 % of the ×1.37 is not
+motion at all: summing 50 Hz positions counts the position noise, which the Doppler integral removes
+(**40.32 → 33.75 m, ×1.14**). What is left is the turn: 0.9 m radius, 100–130° of course change, legs
+of 6–9 m. The evidence is leg 2 — entered without a course reversal — at **×0.99 with 0.086 m CTE
+RMS**: same boat, same controller, a straight line. Shrinking `WP_RADIUS` would change nothing.
 
 **E5 — the speed command is not the speed flown.** Commanded 0.145 against `WP_SPEED = 0.18` is
 **−19 %**, and the actual (GNSS 0.170) tracks the *EKF* speed (0.148) rather than the command. So the
@@ -1070,8 +1083,9 @@ executive summary and metadata, plus the two rows no other section produces: **t
 **What to look for.** The table is designed so that a reader who trusts *only* this cell reaches the
 report's verdict. If it ever stops doing that, the notebook and the report have drifted apart.
 
-**The shape of the verdict.** Part A is competent navigation on a badly-scaled plan (E1): every
-control channel is healthy and the path/plan ratio is a parameter. Part B is the best result of the
+**The shape of the verdict.** Part A is competent navigation on a badly-scaled plan, but not in the
+way version 1.0 of the report thought: every control channel is healthy, the ×1.14 path/plan ratio is
+turning geometry (the ×1.37 was 19 % position noise), and the accept radius never fires (E1, withdrawn). Part B is the best result of the
 campaign (**0.29 m** retrace). The defects are elsewhere — a heading reference worth ~17° of bias
 (C8/C1), a speed command that undershoots by a fifth (E5), a plan that cannot recover the vehicle
 (E4), a cap that does not cap (E2), and no disarm ever (E3/C4). **Nothing in this run is a vehicle
@@ -1107,8 +1121,8 @@ cells.append(code("""summary = pd.DataFrame({'Metric': [
     f'{B0-A1:.1f} s (GCS mode change, Rsn 2)',
     'yes - armed 17:14:47.0, own arming (block #3)',
     f'5 uploaded, MIS_TOTAL 4 / NONE / {sum(planned):.2f} m',
-    f'{pa:.2f} m ({pa/sum(planned):.2f}x) - geometry, E1',
-    f'{pb:.2f} m ({pb/pa:.2f}x of outbound)',
+    f'{dop_a:.2f} m ({dop_a/sum(planned):.2f}x Doppler; {pa:.2f} raw)',
+    f'{dop_b:.2f} m ({dop_b/dop_a:.2f}x of outbound, Doppler)',
     f'{dev.mean():.2f} / {np.median(dev):.2f} / {dev.max():.2f} m',
     f'{dist_m(PLAN[0], dest_pos):.2f} / {dist_m(arm_pos, dest_pos):.2f} m (SRTL_ACCURACY 2 m)',
     f"{ntun[(ntun.t>=A0)&(ntun.t<=A1)].WpDist.min():.3f} m (WP_RADIUS 3.0 m)",
@@ -1140,8 +1154,8 @@ cells.append(md("""### Reading this output — hand-off to the report
 |---|---|---|
 | §1 metadata | §0, §2 | 5 items all waypoints, 29.51 m planned, `WP_RADIUS = 3 m`, no return item |
 | §3 timeline | §2 | `AUTO` 17:15:14.0 → 4 waypoints → complete 17:18:32.6 → `SMART_RTL` 17:18:42.6 → dest 17:22:23.9 |
-| §4 GNC (part A) | §3, §4 | path **×1.37** (**E1**) · CTE RMS **0.210 m** · speed **−19 %** (**E5**) |
-| §5 SmartRTL (part B) | §5 | retrace **0.29 m** mean / **1.83 m** max · ×1.04 length · **0.33 m** from arming point |
+| §4 GNC (part A) | §3, §4 | path **×1.14** Doppler (×1.37 = 19 % noise, **E1** withdrawn) · CTE RMS **0.210 m** · speed **−19 %** (**E5**) |
+| §5 SmartRTL (part B) | §5 | retrace **0.29 m** mean / **1.83 m** max · ×1.02 length (Doppler) · **0.33 m** from arming point |
 | §6 heading (C1) | §6 | sd **20.6°** (A) / 26.6° (B) · sign flips · C8 constant +11.65° ± 0.09° |
 | §7 power | §7 | **C3 CLOSED** (0.170/0.174 Ω) · **C2 law** 8.05 µs/%, R² 0.99996 · **E2** cap not applied |
 | §8 anomalies | §4–§8 | E1–E5 new; C1, C2, C4, C6, C7, C8 carried; **C3 closed** |

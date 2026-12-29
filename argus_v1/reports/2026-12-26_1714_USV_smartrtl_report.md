@@ -1,6 +1,23 @@
 # Field Test Report — ARGUS USV · Four-Waypoint Mission followed by SmartRTL
 
-**Test ID:** `USV-20261226-03` · **Report version:** 1.0 · **Date of issue:** 2026-12-29
+**Test ID:** `USV-20261226-03` · **Report version:** 1.1 · **Date of issue:** 2026-12-29
+
+> **Erratum (versão 1.1, 2026-12-29) — duas correções, nenhum resultado invertido.**
+>
+> **(a) O ×1.37 foi retirado; o rácio honesto é ×1.14.** O `path_len` soma |Δposição| a 50 Hz e
+> portanto soma também o ruído de posição: neste traço lento (0.17 m/s, passos de 3 mm entre
+> amostras) isso vale **+6.57 m, 19 %**. O integral da velocidade GNSS (Doppler), que não tem esse
+> viés, dá **33.75 m contra 29.51 m planificados ⇒ ×1.14**. O que sobra é o arco de entrada nas
+> curvas, não erro de seguimento — a perna 2, a única sem inversão de rumo, dá **×0.99**.
+>
+> **(b) `WP_RADIUS = 3 m` não é o critério operativo (E1 retirado).** Em todas as sete missões da
+> campanha o firmware declara chegada a **0.03–0.21 m** do ponto, e o desvio máximo para além do
+> waypoint aqui é **0.09 m**: o raio de 3 m nunca chega a ser usado, e a ação "apertar `WP_RADIUS`"
+> foi retirada. Mantém-se uma incoerência de configuração sem efeito observado.
+>
+> **(c) Nomenclatura.** Os failsafes de rádio produziram **`HOLD`** (`ModeNum = 4`), não `LOITER`:
+> no enum do **Rover** o modo 4 é `HOLD` — `LOITER` é o nome **Copter** do modo 5. A conclusão (o
+> comportamento observado contradiz `FS_ACTION = 2`) não muda.
 
 > Sources: `argus_v1/data/raw/2026-12-26/pixhawk_6c_00000074.BIN` (ArduPilot DataFlash, 206.8 MB,
 > 16:26:23 – 17:25:00 UTC) and `argus_v1/data/raw/2026-12-26/qgc_2026-12-26 17-26-02.tlog`
@@ -96,7 +113,7 @@ the two objectives and should be replaced by the team's contractual thresholds i
 | 6 | Return executed automatically, no intervention | 0 | **0** — 221.4 s of `SMART_RTL` untouched | ☑ |
 | 7 | **Retrace fidelity**: return track on top of the outbound track | ≤ 2 m | **mean 0.29 m**, median 0.21 m, p90 0.66 m, max 1.83 m | ☑ |
 | 8 | **Termination accuracy**: final position vs the recovery point | ≤ `SRTL_ACCURACY` = 2 m | **1.94 m** from the home slot; **0.33 m** from the position where the vehicle was armed | ☑ |
-| 9 | Controlled termination of the *vehicle* | disarm | entered `LOITER` on a radio failsafe at 17:24:11.3, recovered 5.0 s later, **never disarmed; log ends with the pack disconnected** | ✗ |
+| 9 | Controlled termination of the *vehicle* | disarm | entered `HOLD` on a radio failsafe at 17:24:11.3, recovered 5.0 s later, **never disarmed; log ends with the pack disconnected** | ✗ |
 
 **Verdict on the stated objective:** **both parts passed.** Part A: 4/4 waypoints, 198.5 s, no
 intervention, CTE RMS 0.210 m on legs only 7–10 turn-radii long. Part B: SmartRTL retraced **42.10 m**
@@ -129,7 +146,7 @@ Three things make this flight more useful than its small size suggests:
    **8.05 µs per %**, R² = 0.99996. It is a thrust-dependent yaw moment (C2), not a fixed trim offset.
 
 What it also shows is the **tail-end discipline problem** already recorded as C4/C7: the flight ends
-with the vehicle in `LOITER`, still armed, after a radio failsafe, powered down rather than disarmed.
+with the vehicle in `HOLD`, still armed, after a radio failsafe, powered down rather than disarmed.
 
 ### Event Timeline
 
@@ -145,10 +162,10 @@ with the vehicle in `LOITER`, still armed, after a radio failsafe, powered down 
 | 17:17:46.0 | 3082.7 | **`Reached waypoint #3`** | leg 3: 50.9 s, 8.96 m |
 | 17:18:32.6 | 3129.3 | **`Reached waypoint #4` + `Mission Complete`** | leg 4: 46.6 s; mode **remains `AUTO`**, boat coasts to a stop over 0.49 m |
 | 17:18:42.6 | 3139.3 | **`SMART_RTL`**(12) commanded from the GCS — **part B begins** | `Rsn = 2` (GCS); 10.0 s after completion; **no mission item asks for this** |
-| 17:22:23.9 | 3360.7 | **`Reached destination`** — SmartRTL complete | 221.4 s, 42.10 m, final `WpDist` 0.06 m; `LOITER`-style station-keeping follows (1.02 m over 61 s) |
+| 17:22:23.9 | 3360.7 | **`Reached destination`** — SmartRTL complete | 221.4 s, 42.10 m, final `WpDist` 0.06 m; `HOLD`-style station-keeping follows (1.02 m over 61 s) |
 | 17:23:25.3 | 3422.0 | mode → **`MANUAL`**(0) | operator takes over 61 s after arrival; drives with full stick (§7.5) |
-| 17:24:11.3 | 3468.0 | **`Radio Failsafe`** → **`LOITER`**(4), `Rsn = 25` | RC data last changed at 17:23:53; boat already stopped |
-| 17:24:16.3 | 3473.0 | **`Radio Failsafe Cleared`** | link back after **5.0 s**; **still armed, still in `LOITER`** |
+| 17:24:11.3 | 3468.0 | **`Radio Failsafe`** → **`HOLD`**(4), `Rsn = 25` | RC data last changed at 17:23:53; boat already stopped |
+| 17:24:16.3 | 3473.0 | **`Radio Failsafe Cleared`** | link back after **5.0 s**; **still armed, still in `HOLD`** |
 | 17:25:00.2 | 3517.2 | **end of log** | pack collapses **21.76 → 16.33 V** at 0.15 A over the last two samples ⇒ **powered down while armed** |
 
 The block inherits the session's single boot: **`t = 0` at 16:26:23.2**, absolute UTC
@@ -170,7 +187,8 @@ onto the outbound one.*
 |---|---|
 | `AUTO` duration | **198.5 s** (legs 57.7 / 43.4 / 50.9 / 46.6 s) |
 | Planned course | 6.23 / 7.61 / 8.96 / 6.71 m = **29.51 m** |
-| Track flown | **40.32 m** ⇒ **×1.37** of plan |
+| Track flown — 50 Hz `POS` (`path_len`) | 40.32 m ⇒ ×1.37 of plan — **inflated by sampling noise, withdrawn** |
+| Track flown — `GPS.Spd` integral (Doppler) | **33.75 m** ⇒ **×1.14** of plan (jitter **+6.57 m, 19 %**) |
 | Closed loop (home → item 4) | 17.56 m |
 | CTE mean / \|mean\| / **RMS** / max | −0.020 m / 0.140 m / **0.210 m** / **0.707 m** |
 | Final `WpDist` at `Mission Complete` | **0.133 m** |
@@ -178,26 +196,41 @@ onto the outbound one.*
 | Yaw rate RMS / max | 5.28 / 19.64 °/s |
 | Thruster authority used | **44.2 %** of ±400 µs |
 
-**Reading the numbers.** The one figure that would normally be alarming is the **path/plan ratio of
-1.37**: the vehicle flew 40 m to cover a 29.5 m course. That is **geometry, not tracking error**. With
-`TURN_RADIUS = 0.9 m` and legs of 6–9 m, every leg is only 7–10 turn radii long, so the boat enters
-each leg still turning, flies an arc, and leaves it turning again — exactly the behaviour catalogued
-in `USV-20261226-02` §4.1 where a 7.78 m leg yielded a 1.26 ratio. The per-leg table shows the
-mechanism cleanly: the two legs whose entry heading was furthest from the bearing (**leg 1**, entering **123° off** its
-bearing, ratio **1.58**; **leg 4**, a 100° course change at ratio 1.33) are the ones that cost the
-extra distance, while the two legs that begin and end nearly on bearing (**legs 2 and 3**) run at
-×1.30–1.31.
+**Reading the numbers.** The path/plan ratio needs two estimators before it means anything, and the
+difference between them is the finding. Summing |Δposition| between **50 Hz** `POS` samples counts the
+position noise as distance travelled: on this trace that is **+6.57 m (+19 %)**, giving the ×1.37 that
+version 1.0 of this report quoted. Integrating the **GNSS Doppler speed** over the same window is
+immune to that bias and gives **33.75 m against 29.51 m planned ⇒ ×1.14**. Both numbers are real; only
+the second is a distance flown.
 
-| Leg | dur [s] | plan [m] | flown [m] | ratio | bearing | heading err RMS | CTE RMS | CTE max | speed | throttle | `C1−C3` |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | 57.7 | 6.23 | 9.85 | **1.58** | 95.5° | 74.9° | 0.259 | **0.707** | 0.162 | 11.00 % | +87.2 µs |
-| 2 | 43.4 | 7.61 | 9.97 | 1.31 | 126.3° | **13.3°** | **0.086** | 0.168 | 0.175 | 10.86 % | +85.9 µs |
-| 3 | 50.9 | 8.96 | 11.61 | 1.30 | 56.8° | **10.9°** | 0.197 | 0.489 | 0.189 | 11.49 % | +90.9 µs |
-| 4 | 46.6 | 6.71 | 8.89 | 1.33 | 326.8° | 37.3° | 0.235 | 0.466 | 0.156 | 9.47 % | +74.8 µs |
+The residual ×1.14 is **geometry, not tracking error**, and the per-leg table isolates it: **leg 2**,
+the only leg that is not entered through a course reversal, gives **×0.99 — a straight line**; legs 3
+and 4 give ×1.07–1.08, i.e. tens of centimetres of arc at each corner; **leg 1**, entered **123° off**
+its bearing after the `AUTO`-engage turn, gives **×1.50** and carries most of the excess. With
+`TURN_RADIUS = 0.9 m` on legs of 6–9 m every leg is 7–10 turn radii long, so the boat enters each leg
+still turning and leaves it turning again — the behaviour catalogued in `USV-20261226-02` §4.1, where
+a 7.78 m leg yielded a 1.26 ratio.
+
+| Leg | dur [s] | plan [m] | flown 50 Hz [m] | ratio | flown Doppler [m] | **ratio Doppler** | bearing | heading err RMS | CTE RMS | CTE max | speed | throttle | `C1−C3` |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 57.7 | 6.23 | 9.85 | 1.58 | 9.32 | **1.50** | 95.5° | 74.9° | 0.259 | **0.707** | 0.162 | 11.00 % | +87.2 µs |
+| 2 | 43.4 | 7.61 | 9.97 | 1.31 | 7.55 | **0.99** | 126.3° | **13.3°** | **0.086** | 0.168 | 0.175 | 10.86 % | +85.9 µs |
+| 3 | 50.9 | 8.96 | 11.61 | 1.30 | 9.55 | **1.07** | 56.8° | **10.9°** | 0.197 | 0.489 | 0.189 | 11.49 % | +90.9 µs |
+| 4 | 46.6 | 6.71 | 8.89 | 1.33 | 7.24 | **1.08** | 326.8° | 37.3° | 0.235 | 0.466 | 0.156 | 9.47 % | +74.8 µs |
 
 *Heading error is `ATT.Yaw − NTUN.WpBrg` over the samples with `WpDist > 2 m`. On legs this short that
 is dominated by the turn-in and turn-out arcs, and it is also corrupted by C1 — see §6. CTE is the
-independent measure and it is good: **0.086 m RMS** on the cleanest leg.*
+independent measure and it is good: **0.086 m RMS** on the cleanest leg. The two flown columns are the
+same window measured twice: summing 50 Hz positions (noisy) and integrating `GPS.Spd` (Doppler). The
+Doppler ratio is the one to quote; the 50 Hz one is kept because it is what the other reports of the
+campaign used, and §4.1 explains the difference.*
+
+*Why `WP_RADIUS` is not in that list.* The mission was configured with `WP_RADIUS = 3 m`, which on
+6.2–9.0 m legs would be a third to a half of each leg, so version 1.0 blamed the radius for the ratio
+and prescribed shrinking it. The log says otherwise: `WpDist` falls straight through 3 m and the
+firmware declares arrival at **0.04 / 0.05 / 0.10 / 0.03 m** on the four legs, and the maximum
+distance past any waypoint is **0.09 m**. The radius was never the operative criterion here (nor in the
+other six missions, which accept at 0.03–0.21 m), so it costs no distance and E1 is withdrawn.
 
 ### 4.2 Controller and actuators
 
@@ -257,7 +290,7 @@ The plan contains **no return item** — all five uploaded items are `NAV_WAYPOI
 |---|---|
 | Path memory | `SRTL_POINTS = 300`. The buffer evidently held **only this mission's outbound track** (≈ 40.3 m): the retrace was 42 m, not the several hundred metres driven since 16:26, and it ended at the arming point |
 | Trigger | mode change to **12 (`SMART_RTL`)** at 17:18:42.59, `Rsn = 2` (GCS command), **10.0 s** after `Mission Complete` |
-| Behaviour | 221.4 s, **42.10 m** of track (= **×1.04** of the 40.32 m outbound), speed **0.155 m/s** |
+| Behaviour | 221.4 s, **42.10 m** of track by 50 Hz samples (**34.39 m** by Doppler, = **×1.02** of the outbound's 33.75 m), speed **0.155 m/s** |
 | Termination | `Reached destination` at 17:22:23.95 when the remaining distance fell to **0.06 m**, inside `SRTL_ACCURACY = 2 m` |
 | Final position | **1.94 m** from the home slot written in the plan; **0.33 m** from the position where the vehicle was armed |
 | After arrival | stayed in `SMART_RTL` for **61.3 s**, holding within **1.02 m** with 1535/1539 µs |
@@ -283,7 +316,7 @@ starting and finishing in the right place:
 | Median | **0.21 m** |
 | 90th percentile | 0.66 m |
 | **Maximum** | **1.83 m** |
-| Outbound length vs retrace length | 40.32 m vs **42.10 m** (×1.04) |
+| Outbound length vs retrace length | **33.75 m vs 34.39 m** by Doppler (×1.02); 40.32 vs 42.10 m by 50 Hz samples (×1.04) |
 
 A 0.29 m mean with a 1.83 m worst case, on a hull with a 0.47 m beam and a 0.9 m turn radius, means the
 return track is **indistinguishable from the outbound track at the scale of the boat**. The 4 % extra
@@ -310,7 +343,7 @@ home-slot measure and a 17 % margin on the arming-point measure.
 
 At **17:23:25.3** the operator took `MANUAL` and drove for **46.0 s**, reaching the full stick
 endpoints (1100/1100 astern, then 1900/1900 ahead — §7.5). At **17:24:11.3** the autopilot logged
-**`Radio Failsafe`** and switched to **`LOITER`** (`Mode 4`, `Rsn = 25`); the link returned and the
+**`Radio Failsafe`** and switched to **`HOLD`** (`Mode 4`, `Rsn = 25`); the link returned and the
 failsafe cleared **5.0 s** later.
 
 Three facts worth keeping:
@@ -319,9 +352,9 @@ Three facts worth keeping:
   demand was already neutral (1500/1500) from that moment. The boat was stationary (2.05 m of travel
   in the following 42 s) when the link failed, so the failsafe was declared against a vehicle that was
   already safe.
-* **`LOITER` was entered, with `FS_ACTION = 2`.** This is the **same event** already listed in anomaly
+* **`HOLD` was entered, with `FS_ACTION = 2`.** This is the **same event** already listed in anomaly
   C6 of `USV-20261226-01` (16:31:35 and 17:24:11). What this report adds is the recovery: the failsafe
-  **cleared cleanly after 5.0 s** and the vehicle stayed in `LOITER` — no mode thrash, no re-arm, no
+  **cleared cleanly after 5.0 s** and the vehicle stayed in `HOLD` — no mode thrash, no re-arm, no
   disarm.
 * **The vehicle was never disarmed.** The log ends 49 s later with the supply collapsing
   (21.76 → 16.33 V at 0.15 A over the last two samples) — the pack was switched off, not the vehicle
@@ -484,9 +517,9 @@ of this log carries no genuine hull-attitude or ambient-set information (see als
 
 | ID | Finding | Evidence | Root cause / hypothesis | Severity |
 |---|---|---|---|---|
-| **E1** | **`WP_RADIUS = 3 m` is 33–48 % of the leg length** (legs are 6.2–9.0 m), so a waypoint is declared "reached" up to half a leg early and each corner is cut | §4.1; `WP_RADIUS`, `CMD` | the radius was carried over from the 29 m legs of `USV-20261226-02`, where it was 10 % of a leg | **Medium** (it is the whole explanation of the ×1.37 path ratio) |
+| ~~**E1**~~ **withdrawn** | `WP_RADIUS = 3 m` is 33–48 % of a 6.2–9.0 m leg — a real configuration smell — **but it never takes effect**: measured acceptance is **0.03–0.10 m** on the four legs, and the track never goes more than **0.09 m** past a waypoint. The excess path was 19 % sampling noise plus turn-in arcs, not a cut corner | §4.1; `WP_RADIUS`, `NTUN.WpDist` | carried over from the 29 m legs of `USV-20261226-02`, where it was 10 % of a leg; harmless at these speeds because the hull is driven onto the point | **Closed — no action** (was *Medium*) |
 | **E2** | **The manual stick reaches 1100/1900 µs, beyond the `MOT_THR_MAX = 50 %` cap (1700 µs)** — the limit does not bound manual output | §7.5; `RCOU`, `MOT_THR_MAX` | limit applied to the mixer throttle term only, not to the pilot's full-range demand | **Medium** (drive-train / pack protection) |
-| **E3** | **No disarm in the recovery procedure**: after SmartRTL and a 5 s radio failsafe the vehicle stayed armed in `LOITER`, and the pack was switched off instead (21.76 → 16.33 V) | §5.4, §3; `MODE`, `BAT` | procedural; the same defect as C4/C7 | **Medium** (safety) |
+| **E3** | **No disarm in the recovery procedure**: after SmartRTL and a 5 s radio failsafe the vehicle stayed armed in `HOLD`, and the pack was switched off instead (21.76 → 16.33 V) | §5.4, §3; `MODE`, `BAT` | procedural; the same defect as C4/C7 | **Medium** (safety) |
 | **E4** | **Nothing in the plan recovers the vehicle**: all 5 items are `NAV_WAYPOINT`, there is no `NAV_RETURN_TO_LAUNCH`, and the return depended on an operator mode change 10.0 s after `Mission Complete` | §5.1; `CMD`, `MODE` | deliberate for this test (that *is* the experiment), but it means the autonomous round trip is autonomous only after a human acts | **Low** (design; resolved by adding an RTL item or `MIS_DONE_BEHAVE = 2`) |
 | **E5** | **Commanded speed undershoots `WP_SPEED` by 19 %** (−23 % in the 17:02 run) — a persistent, repeatable bias | §4.2; `THR` | `ATC_SPEED_I = 0.2` too slow to integrate a 20 % error inside a 45 s leg, so the loop runs on `CRUISE_THROTTLE` feedforward | **Low** (all missions overshoot their stated speed by a fifth) |
 
@@ -505,7 +538,7 @@ of this log carries no genuine hull-attitude or ambient-set information (see als
 | **C2** thruster asymmetry | **+74.9 µs (A) / +63.9 µs (B)**; now shown to be **proportional to throttle at 8.05 µs/%** (§4.3) |
 | **C3** current telemetry | **closed — sensor exonerated** (§7.2) |
 | **C4** stays armed after the mission | **reproduced**: armed 17:14:47 → end of log 17:25:00 (10 min 13 s), never disarmed (§5.4) |
-| **C6** failsafe action | **reproduced**: `LOITER`(4), `Rsn 25`, `FS_ACTION = 2`; **new**: clears cleanly in 5.0 s without mode thrash (§5.4) |
+| **C6** failsafe action | **reproduced**: `HOLD`(4), `Rsn 25`, `FS_ACTION = 2`; **new**: clears cleanly in 5.0 s without mode thrash (§5.4) |
 | **C7** arming checks disabled | **reproduced** — `Warning: Arming Checks Disabled` on this arming (§3) |
 | **C8** attitude offset | **+11.66° / −2.16°**, sd 0.09°/0.08° — the tilted Pixhawk mount, cause known, fix pending (§7.6) |
 
@@ -514,7 +547,7 @@ of this log carries no genuine hull-attitude or ambient-set information (see als
 | # | Action | Area | Priority | Exit criterion |
 |---|---|---|---|---|
 | 1 | **Re-seat the Pixhawk** square on a flat, rigid pad and re-check `ATT.Roll/Pitch < 0.5°` on a level bench (C8 → C1) | Mechanical → Sensors | **P1** | sd of yaw-vs-course ≤ 10°, no within-leg ramp |
-| 2 | **Set `WP_RADIUS` from the leg length** (`WP_RADIUS ≤ ⅓ × shortest leg`; ≈ 1.5 m for these 6 m legs) and re-fly the same plan (E1) | Mission | **P1** | path/plan ratio ≤ 1.15 on legs of 6–9 m |
+| ~~2~~ | ~~Set `WP_RADIUS` from the leg length~~ — **retirada**: a chegada é declarada a 0.03–0.10 m, o raio de 3 m nunca é usado (E1). Em seu lugar: **medir o percorrido pelo integral de `GPS.Spd`**, nunca pela soma de posições a 50 Hz — o `path_len` bruto inflacionou este rácio em 19 % | Método | **P1** | nenhuma tabela de percurso cita `path_len` bruto sem a coluna Doppler ao lado |
 | 3 | **Add a disarm step to the recovery checklist**: after SmartRTL completes, `MANUAL → disarm`, *then* power down (E3, C4) | Operations | **P1** | 0 log-ends-armed |
 | 4 | **Verify `MOT_THR_MAX` behaviour in `MANUAL`** on the bench: full stick should not exceed 1700 µs if the cap is meant to hold (E2) | Autopilot config | **P1** | bench: full stick ⇒ ≤ `MOT_THR_MAX` |
 | 5 | **Keep C2 on the bench list** — now as a slope, not an offset: measure static thrust per side and confirm the 8 µs/% law | Mechanical | P2 | predicted differential within ±10 µs at cruise |
@@ -564,15 +597,15 @@ the first in the campaign to produce a **cross-check with an independent referen
 
 **What limited it.** The course is too small for the question. A 29.5 m loop of 6–9 m legs with a 3 m
 acceptance radius asks the vehicle to do four corners and little else: there is no steady-state segment
-on which to measure tracking, which is why the path/plan ratio has to be explained as geometry (§4.1)
-and why the CTE (0.210 m) is worse than the 17:02 run's (0.174 m) despite the flying being cleaner. A
+on which to measure tracking, which is why the ×1.37 of version 1.0 had to be split into sampling
+noise and turn-in arc before it meant anything (§4.1), and why the CTE (0.210 m) is worse than the 17:02 run's (0.174 m) despite the flying being cleaner. A
 single ≥ 30 m leg on each part would have made both the speed loop and the retrace measurable at
 cruise. **Design the next version as a 100 m outbound with 6 corners and one long straight** — it tests
 the same feature, has a steady-state segment, and exercises the path buffer.
 
 **What went wrong at the end.** The last four minutes are the weakest part of the flight, and they are
 procedural, not technical: a manual burst that exceeds the configured throttle cap (E2), a radio
-failsafe that recovers cleanly but leaves the vehicle armed in `LOITER` (C6/E3), and a log that ends
+failsafe that recovers cleanly but leaves the vehicle armed in `HOLD` (C6/E3), and a log that ends
 with the pack being switched off rather than the vehicle disarmed. None of these touched the
 autonomous result; all of them would matter on a larger hull or a busier water.
 
@@ -580,17 +613,19 @@ autonomous result; all of them would matter on a larger hull or a busier water.
 
 **C8 → C1** — the same job, and the cheapest on the list: square the Pixhawk on tight straps, verify
 level on the bench, re-fly. Until then **two of the campaign's headline numbers (heading error and
-yaw-vs-course) are instrument output, in all four reports.** E1 (`WP_RADIUS`) is the second, because it
-is a single parameter that changes the geometry of every future short-leg mission — and it explains
-the only unattractive number in part A.
+yaw-vs-course) are instrument output, in all four reports.** The second is **methodological, not mechanical**: `path_len` over 50 Hz
+positions inflates every path ratio of the campaign by a fifth, so the ratios have to be recomputed
+with the Doppler integral before they are compared across flights (E1, withdrawn as a parameter
+issue).
 
 ### 9.5 Conclusion
 
 > **Both parts passed.**
 >
 > **Part A:** 4 waypoints in 198.5 s, **CTE RMS 0.210 m** (0.086 m on the cleanest leg), 44 % thruster
-> authority, DGPS from the first sample, no intervention. The ×1.37 path/plan ratio is the geometry of
-> 6–9 m legs with a 3 m acceptance radius, not a tracking fault.
+> authority, DGPS from the first sample, no intervention. The ×1.14 path/plan ratio (Doppler
+> integral) is the turn-in arc of 6–9 m legs, not a tracking fault; the ×1.37 quoted in version 1.0
+> was 19 % position noise.
 >
 > **Part B:** a **40.32 m** outbound retraced in **42.10 m** of track, never further than **1.83 m** from
 > the outbound line (**0.29 m** mean), stopping **0.33 m** from the arming point — with **no return item
