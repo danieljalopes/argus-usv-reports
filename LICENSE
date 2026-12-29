@@ -1,0 +1,23 @@
+# Proprietary — all rights reserved
+
+**Copyright © 2026 Daniel Lopes. All rights reserved.**
+
+This repository and everything in it — the reports, the notebooks, the analysis code, the figures,
+the metrics, the raw flight logs (`*.BIN`, `*.tlog`) and this documentation — is proprietary.
+
+No licence is granted. In particular, no permission is given to use, copy, reproduce, adapt,
+modify, translate, distribute, publish, sublicense or sell any part of it, in source or in binary
+form, nor to incorporate it into another work, without the prior written consent of the copyright
+holder.
+
+Viewing and forking through GitHub's own interface remains subject to
+[GitHub's Terms of Service](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service);
+nothing beyond that is granted by this repository being publicly visible.
+
+Requests for permission: open an issue or contact the copyright holder through the repository.
+
+---
+
+*This file is a notice, not an open-source licence. If the intent later changes to permissive
+reuse, replace this file with a real licence (e.g. MIT or Apache-2.0 for the software,
+CERN-OHL-S for the hardware) — that is a deliberate decision with legal consequences, not an edit.*

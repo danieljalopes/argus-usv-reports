@@ -132,5 +132,5 @@ The synthesis carries the deduplicated action list (§6). The four that matter m
 - **Raw data is evidence, derived data is not.** `data/raw/` is versioned; `data/cache/` is
   regenerable and ignored.
 
-*No licence has been chosen for this repository yet. Until one is added, the default applies: all
-rights reserved.*
+*Licence: proprietary — **all rights reserved**, © 2026 Daniel Lopes. No reuse of the reports,
+figures, code or raw logs is granted without written permission. See [`LICENSE`](LICENSE).*
