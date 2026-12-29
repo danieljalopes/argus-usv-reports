@@ -360,7 +360,7 @@ official acceptance thresholds.*
 * [ ] **\[Low Priority\]** Instrument the environment: the current could only be bounded here
       precisely because there is no wind/current sensor — add a shore anemometer or log a
       wind estimate.
-* [ ] **\[Low Priority\]** Automate the report: `analysis/05_run_metrics.py` regenerates every
+* [ ] **\[Low Priority\]** Automate the report: `analysis/metrics.py --run 2026-12-23_1650` regenerates every
       number (`analysis/metrics_1650.json`) and figure from the cached extraction.
 
 ---
@@ -433,6 +433,6 @@ assessment.
 * **Clean run.** The 111 s run window contains no failsafe, no `ERR` subsystem event, no mode
   change other than the operator's `AUTO` selection, and RC inputs fixed at 1500 µs → a clean
   autonomous dataset.
-* **Reproduction.** `analysis/05_run_metrics.py` → `analysis/metrics_1650.json` + `figures/*.png`;
+* **Reproduction.** `analysis/metrics.py --run 2026-12-23_1650` → `analysis/metrics_1650.json` + `figures/*.png`;
   input cache built by `analysis/03_extract_sess.py` → `analysis/cache_23dec/`; notebook
   [`usv_log_analysis_2026-12-23_1650.ipynb`](../usv_log_analysis_2026-12-23_1650.ipynb) reproduces the analysis interactively.

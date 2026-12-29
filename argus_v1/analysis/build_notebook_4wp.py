@@ -30,7 +30,7 @@ four-waypoint mission**, in water with a measurable ~1 cm/s set.
 | **Firmware** | `ArduRover V4.7.3 (d9c5097c)` · ChibiOS `d103983f` · Pixhawk 6C |
 | **Report** | [`reports/2026-12-26_1637_USV_4waypoint_report.md`](reports/2026-12-26_1637_USV_4waypoint_report.md) — full field-test report (`USV-20261226-01`) |
 | **Video** | “Autonomous USV – Four-Waypoint Mission in Open Water \\| Current Conditions” — <https://www.youtube.com/watch?v=rq8Lrq9q8xE> |
-| **Metrics** | `analysis/metrics_4wp.json` (`uv run python analysis/07_metrics_4wp.py`) |
+| **Metrics** | `analysis/metrics_4wp.json` (`uv run python analysis/metrics.py --run 2026-12-26_1637`) |
 
 **Differences vs. the generic template**
 

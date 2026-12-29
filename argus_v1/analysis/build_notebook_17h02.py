@@ -30,7 +30,7 @@ Run-specific adaptation of `usv_log_analysis_template.ipynb`, pre-configured for
 | **Firmware** | `ArduRover V4.7.3 (d9c5097c)` · ChibiOS `d103983f` · Pixhawk 6C |
 | **Report** | [`reports/2026-12-26_1702_USV_survey_report.md`](reports/2026-12-26_1702_USV_survey_report.md) — full field-test report (`USV-20261226-02`) |
 | **Video** | “Autonomous USV – Survey Mission in Open Water \\| Current Conditions” — <https://www.youtube.com/watch?v=5DKqNXcfxIc> |
-| **Metrics** | `analysis/metrics_17h02.json` (`uv run python analysis/08_metrics_17h02.py`) |
+| **Metrics** | `analysis/metrics_17h02.json` (`uv run python analysis/metrics.py --run 2026-12-26_1702`) |
 
 **Differences vs. the generic template**
 

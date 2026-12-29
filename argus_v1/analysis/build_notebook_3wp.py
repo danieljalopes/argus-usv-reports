@@ -30,7 +30,7 @@ campaign with **more than one leg** (home → WP1 → WP2 → WP3).
 | **Firmware** | `ArduRover V4.7.3 (d9c5097c)` · ChibiOS `d103983f` · Pixhawk 6C |
 | **Report** | [`reports/2026-12-23_1654_USV_3waypoint_report.md`](reports/2026-12-23_1654_USV_3waypoint_report.md) — full field-test report (`USV-20261223-02`) |
 | **Video** | “Autonomous USV – Successful Three-Waypoint Mission” — <https://www.youtube.com/watch?v=6yVbjQYW9pE> |
-| **Metrics** | `analysis/metrics_3wp.json` (`uv run python analysis/06_metrics_3wp.py`) |
+| **Metrics** | `analysis/metrics_3wp.json` (`uv run python analysis/metrics.py --run 2026-12-23_1654`) |
 
 **Differences vs. the generic template**
 
@@ -416,7 +416,7 @@ cells.append(md("""### Reading these plots
 
 The plan recomputed here from the `CMD` coordinates is **34.19 m** — the report quotes "~34.2 m" and
 the leg lengths "11.2 / 8.5 / 14.5 m", which is the same plan rounded to a tenth of a metre
-(`metrics_3wp.json` stores no planned-leg field; `06_metrics_3wp.py` does not compute one).
+(`metrics_3wp.json` stores no planned-leg field; `analysis/metrics.py` does not compute one).
 
 A ratio of 1.33–1.35 that is **identical on three legs of different length and heading** is
 geometry, not error: it is what a hull with a 0.9 m turn radius and a 20–30° overshoot does when the

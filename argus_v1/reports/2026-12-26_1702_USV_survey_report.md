@@ -15,7 +15,7 @@
 > log (AUTO engaged 17:02:35); block #1 (16:37, four-waypoint) is `USV-20261226-01` and block #3
 > (17:15) is `USV-20261226-03` in the companion report.
 > Figures: `argus_v1/figures/17h02_1…17h02_5.png` · Metrics: `argus_v1/analysis/metrics_17h02.json`
-> (reproducible with `uv run python analysis/08_metrics_17h02.py`).
+> (reproducible with `uv run python analysis/metrics.py --run 2026-12-26_1702`).
 > Design data (mass, geometry, CoM, thrust limits): `argus-usv-sim` (Onshape CAD → URDF/SDF, Gazebo).
 > **Analysis notebook:** [`usv_log_analysis_2026-12-26_1702.ipynb`](../usv_log_analysis_2026-12-26_1702.ipynb)
 > — the executed notebook for this run (41 cells, 5 figures inline): it reproduces every number
@@ -465,7 +465,7 @@ wrong by an unknown factor.
 
 ```bash
 cd argus_v1
-uv run python analysis/08_metrics_17h02.py     # writes analysis/metrics_17h02.json + figures/17h02_*.png
+uv run python analysis/metrics.py --run 2026-12-26_1702     # writes analysis/metrics_17h02.json + figures/17h02_*.png
 ```
 
 Everything in this report is derived from `pixhawk_6c_00000074.BIN` and

@@ -36,7 +36,7 @@ Run-specific adaptation of `usv_log_analysis_template.ipynb`, pre-configured for
 | **Firmware** | `ArduRover V4.7.3 (d9c5097c)` · ChibiOS `d103983f` · Pixhawk 6C |
 | **Report** | [`reports/2026-12-26_1714_USV_smartrtl_report.md`](reports/2026-12-26_1714_USV_smartrtl_report.md) — full field-test report (`USV-20261226-03`) |
 | **Video** | “Autonomous USV – 4-Waypoint Mission with SmartRTL \\| Open Water Test” — <https://www.youtube.com/watch?v=8AZxJsH2ujw> |
-| **Metrics** | `analysis/metrics_smartrtl.json` (`uv run python analysis/09_metrics_smartrtl.py`) |
+| **Metrics** | `analysis/metrics_smartrtl.json` (`uv run python analysis/metrics.py --run 2026-12-26_1714`) |
 
 **Differences vs. the 17:02 notebook**
 

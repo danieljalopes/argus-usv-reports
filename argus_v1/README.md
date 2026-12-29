@@ -44,12 +44,8 @@ argus_v1/
 │   ├── 17h02_1..17h02_5.png                    ← 26 dez 17:02 (trajetória, geometria, guiamento, potência, saúde)
 │   └── 17h14_1..17h14_5.png                    ← 26 dez 17:15 (trajetória 2 partes, retrace SmartRTL, guiamento, potência, saúde)
 ├── analysis/
-│   ├── 03_extract_sess.py                      ← parse do .BIN → CSV cache
-│   ├── 05_run_metrics.py                        ← métricas + 5 figuras
-│   ├── 06_metrics_3wp.py                        ← métricas + 5 figuras da corrida de 3 WPs
-│   ├── 07_metrics_4wp.py                        ← métricas + 6 figuras da corrida de 4 WPs (26 dez)
-│   ├── 08_metrics_17h02.py                      ← métricas + 5 figuras da missão survey (26 dez 17:02)
-│   ├── 09_metrics_smartrtl.py                   ← métricas + 5 figuras da missão 4 WPs + SmartRTL (26 dez 17:15)
+│   ├── usvlib.py                               ← caminhos, cache, âncoras UTC, geometria e TODAS as métricas
+│   ├── metrics.py                              ← métricas + figuras das 5 corridas (--all | --run <id> | --list)
 │   ├── build_notebook.py                        ← gera e executa o notebook de 23 dez (16:50)
 │   ├── build_notebook_3wp.py                    ← gera e executa o notebook de 23 dez 16:54 (3 WPs)
 │   ├── build_notebook_4wp.py                    ← gera e executa o notebook de 26 dez 16:37 (4 WPs)
@@ -198,10 +194,10 @@ Notas de execução:
 uv run python -c "import sys,numpy,pandas,matplotlib,pymavlink;print(sys.executable,numpy.__version__,pandas.__version__)"
 # esperado: .../argus_v1/.venv/bin/python  2.6.0  3.1.2
 
-uv run python analysis/06_metrics_3wp.py   # relatório 3 WPs: metrics_3wp.json + figures/3wp_1..5.png
-uv run python analysis/07_metrics_4wp.py   # relatório 4 WPs: metrics_4wp.json + figures/4wp_1..6.png
+uv run python analysis/metrics.py --run 2026-12-23_1654   # relatório 3 WPs: metrics_3wp.json + figures/3wp_1..5.png
+uv run python analysis/metrics.py --run 2026-12-26_1637   # relatório 4 WPs: metrics_4wp.json + figures/4wp_1..6.png
 uv run python analysis/build_notebook.py     # imprime: kernel python3 -> .../argus_v1/.venv/bin/python
-cd analysis && uv run python 05_run_metrics.py && cd ..   # regenera as 5 figuras + metrics_1650.json
+uv run python analysis/metrics.py --run 2026-12-23_1650  # 5 figuras + metrics_1650.json
 ```
 
 Se a linha `kernel python3 -> …` terminar em `.venv/bin/python`, o kernel está a resolver para o
@@ -334,7 +330,7 @@ gerado por `analysis/build_notebook_3wp.py`, constantes `2704.78 / 2724.82 / 279
 
 `usv_log_analysis_2026-12-23_1654.ipynb` e `usv_log_analysis_2026-12-26_1637.ipynb` são gerados por
 `analysis/build_notebook_3wp.py` e `analysis/build_notebook_4wp.py` e fecham os dois blocos que, até
-2026-12-29, só tinham métricas (`06_metrics_3wp.py` / `07_metrics_4wp.py`). Seguem a mesma estrutura
+2026-12-29, só tinham métricas (`analysis/metrics.py`). Seguem a mesma estrutura
 das restantes (§0 setup → §8/§9 resumo) e acrescentam duas coisas que os relatórios não tinham:
 
 - a **medição da aceitação de waypoint** (`WpDist` antes do salto de índice): as pernas terminam a
@@ -430,7 +426,7 @@ dos campos `GWk`/`GMS` das mensagens `GPS` contra `t`:
 ```
 
 O ajuste é feito **por log** (o offset depende da hora de boot); as constantes de cada sessão estão
-no cabeçalho do respectivo script (`05_/06_/07_metrics_*.py`) e no Apêndice A do relatório.
+no cabeçalho do respectivo script (`analysis/metrics.py`) e no Apêndice A do relatório.
 
 Não há offsets manuais em lado nenhum — é por isso que os horários do notebook e do relatório
 coincidem com os `MSG` do firmware.
@@ -442,17 +438,10 @@ coincidem com os `MSG` do firmware.
 ```bash
 cd argus_v1
 
-# 1) métricas + as 5 figuras  (escreve analysis/metrics_1650.json e figures/*.png)
-cd analysis && uv run python 05_run_metrics.py && cd ..
-
-# 1b) corridas de 3 e 4 waypoints (23 dez 16:54 / 26 dez 16:37)
-cd analysis && uv run python 06_metrics_3wp.py && uv run python 07_metrics_4wp.py && cd ..
-
-# 1c) missão survey de 26 dez 17:02 (escreve analysis/metrics_17h02.json e figures/17h02_*.png)
-cd analysis && uv run python 08_metrics_17h02.py && cd ..
-
-# 1d) missão 4 WPs + SmartRTL de 26 dez 17:15 (metrics_smartrtl.json e figures/17h14_*.png)
-cd analysis && uv run python 09_metrics_smartrtl.py && cd ..
+# 1) métricas + figuras (JSON em analysis/, PNG em figures/)
+uv run python analysis/metrics.py --run 2026-12-26_1637   # uma corrida
+uv run python analysis/metrics.py --all                   # as cinco
+uv run python analysis/metrics.py --list                  # ids disponíveis
 
 # 2) regenerar E executar os notebooks
 uv run python analysis/build_notebook.py          # -> usv_log_analysis_2026-12-23_1650.ipynb
@@ -460,36 +449,25 @@ uv run python analysis/build_notebook_3wp.py      # -> usv_log_analysis_2026-12-
 uv run python analysis/build_notebook_4wp.py      # -> usv_log_analysis_2026-12-26_1637.ipynb
 uv run python analysis/build_notebook_17h02.py    # -> usv_log_analysis_2026-12-26_1702.ipynb
 uv run python analysis/build_notebook_17h14.py    # -> usv_log_analysis_2026-12-26_1714.ipynb
-
-# 3) (re)inserir no template as notas "what/why" (antes do código) e "reading the results" (depois)
-uv run python analysis/add_section_notes.py
-uv run python analysis/add_section_analysis.py
 ```
-
-Ambos são idempotentes e não tocam nas células de código; a ordem é indiferente.
 
 Notas:
-- `05_run_metrics.py`, `06_metrics_3wp.py`, `07_metrics_4wp.py`, `08_metrics_17h02.py` e
-  `09_metrics_smartrtl.py` **têm de correr dentro de `analysis/`** (usam `cache_23dec/`,
-  `cache_26dec/` e `../figures/`).
-- `build_notebook.py`, `build_notebook_3wp.py`, `build_notebook_4wp.py`, `build_notebook_17h02.py` e
-  `build_notebook_17h14.py` **têm de correr a partir de `argus_v1/`** e **sobrescrevem** o notebook
+- **Já não há dependência do `cwd`.** `analysis/usvlib.py` resolve tudo a partir da sua própria
+  localização (`ROOT = parents[1]`), por isso todos os comandos correm da raiz do repositório.
+  Antes, `05…09` tinham de correr dentro de `analysis/` por causa de `'cache_26dec/'` e `'../figures/'`;
+  esse requisito — e o bug que ele escondia (`UTC_OFF = 58023.221` no comentário do `07`) — desapareceu.
+- **As métricas existem uma só vez.** `usvlib.py` é a fonte única de `cte`, `path_len`, `pwm`,
+  `battery`, `gnss`, `vibe`, `drift_windows`, `harmonic_fit`, `legs_table`. As três a quatro cópias
+  verbatim que existiam em `05…09` foram a causa das divergências corrigidas em 2026-12-29
+  (`+0,0002` vs `−0,0020` m/s; `45,33` vs `43,92` m; `94,9` vs `95,0` s).
+- **O refactor foi verificado por equivalência, não por inspeção:** os 5 JSON regenerados têm
+  **1 026 chaves, 0 divergências** contra o commit anterior.
+- Os `build_notebook*.py` **têm de correr a partir de `argus_v1/`** e **sobrescrevem** o notebook
   respetivo (são a fonte de verdade dos notebooks entregues). Todas as execuções são determinísticas —
   as figuras saem byte-a-byte iguais.
-- `add_section_notes.py` pode correr de qualquer sítio; se as notas já existirem, sai sem alterar
-  nada. O template mantém-se **sem outputs** (executa-se à parte, ver abaixo).
-
-### Testar o template sem log
-
-Sem `log.bin`, o template cai no gerador de dados sintéticos. Verificação rápida (não grava nada
-no repositório):
-
-```bash
-uv run jupyter nbconvert --to notebook --execute --output /tmp/tmpl_exec.ipynb \
-  usv_log_analysis_template.ipynb
-```
-
----
+- `analysis/_archive/` guarda três scripts que já cumpriram: `03_extract_sess.py` (o parse passou a ser
+  `usvlib.parse`, invocável como biblioteca) e `add_section_notes.py` / `add_section_analysis.py`
+  (aplicados uma vez ao template, idempotentes e já sem efeito).
 
 ## 9. Resultados de referência
 

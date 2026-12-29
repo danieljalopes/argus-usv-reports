@@ -14,7 +14,7 @@
 > Sources: `argus_v1/23_december_2026/pixhawk_6c_00000073.BIN` (ArduPilot DataFlash) and
 > `argus_v1/23_december_2026/qgc_2026-12-23 16-59-55.tlog` (QGroundControl telemetry).
 > Figures: `argus_v1/figures/3wp_1…3wp_5.png` · Metrics: `argus_v1/analysis/metrics_3wp.json`
-> (reproducible with `uv run python analysis/06_metrics_3wp.py`).
+> (reproducible with `uv run python analysis/metrics.py --run 2026-12-23_1654`).
 > **Analysis notebook:** [`usv_log_analysis_2026-12-23_1654.ipynb`](../usv_log_analysis_2026-12-23_1654.ipynb)
 > — executes top-to-bottom, 37 cells, 5 figures, and reproduces every number in this report from the
 > cached parse of the same `.BIN`.
@@ -338,7 +338,7 @@ which the defects must be fixed and a readiness statement for the next campaign.
    risks optimising against the noise floor.
 8. **Provenance is good.** Parameters are identical to run 01 with no configuration change between
    runs, so run-to-run differences are procedural/environmental — and the analysis chain is
-   reproducible from `analysis/06_metrics_3wp.py` (Appendix A). That discipline should be kept.
+   reproducible from `analysis/metrics.py --run 2026-12-23_1654` (Appendix A). That discipline should be kept.
 
 ### 8.4 Order in which the defects must be closed
 
@@ -387,7 +387,7 @@ rather than in guidance performance.
 
 ```bash
 cd argus_v1
-uv run python analysis/06_metrics_3wp.py      # metrics_3wp.json + figures/3wp_1..5.png
+uv run python analysis/metrics.py --run 2026-12-23_1654      # metrics_3wp.json + figures/3wp_1..5.png
 ```
 
 Phase constants are read from `MSG` (`T_ARM = 2704.780`, `T_AUTO = 2724.820`, `T_WP1 = 2793.660`,

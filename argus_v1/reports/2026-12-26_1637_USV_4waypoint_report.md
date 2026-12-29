@@ -20,7 +20,7 @@
 > 16:26:23 – 17:25:00 UTC) and `argus_v1/26_december_2026/qgc_2026-12-26 17-26-02.tlog`
 > (QGroundControl telemetry, 16:24:44 – 17:26:02 UTC).
 > Figures: `argus_v1/figures/4wp_1…4wp_6.png` · Metrics: `argus_v1/analysis/metrics_4wp.json`
-> (reproducible with `uv run python analysis/07_metrics_4wp.py`).
+> (reproducible with `uv run python analysis/metrics.py --run 2026-12-26_1637`).
 > **Analysis notebook:** [`usv_log_analysis_2026-12-26_1637.ipynb`](../usv_log_analysis_2026-12-26_1637.ipynb)
 > — executes top-to-bottom, 41 cells, 6 figures, and reproduces every number in this report from the
 > cached parse of the same `.BIN`.
@@ -579,7 +579,7 @@ forced the tightest corner of the series.
    is supported, but at 1 cm/s — 6 % of boat speed — which is a mild test of the outer loop. Reporting
    the number rather than the phrase is the right correction, and it is what §6 does.
 7. **Provenance is excellent.** Zero parameter change vs 23 Dec (verified over 940 parameters), three
-   missions in one log, all metrics reproducible from one script (`analysis/07_metrics_4wp.py`) with
+   missions in one log, all metrics reproducible from one script (`analysis/metrics.py --run 2026-12-26_1637`) with
    the UTC fit stored in the report. This is the part of the process that is working and should not be
    traded away.
 
@@ -630,7 +630,7 @@ them.
 
 ```bash
 cd argus_v1
-uv run python analysis/07_metrics_4wp.py      # metrics_4wp.json + figures/4wp_1..6.png
+uv run python analysis/metrics.py --run 2026-12-26_1637      # metrics_4wp.json + figures/4wp_1..6.png
 ```
 
 Phase constants (boot-relative seconds, read from `MSG`/`MODE`):

@@ -8,7 +8,7 @@
 > log — the last flight of the day. Block #1 (16:37, four-waypoint) is `USV-20261226-01` and block #2
 > (17:02, survey) is `USV-20261226-02`.
 > Figures: `argus_v1/figures/17h14_1…17h14_5.png` · Metrics: `argus_v1/analysis/metrics_smartrtl.json`
-> (reproducible with `uv run python analysis/09_metrics_smartrtl.py`).
+> (reproducible with `uv run python analysis/metrics.py --run 2026-12-26_1714`).
 > Design data (mass, geometry, CoM, thrust limits): `argus-usv-sim` (Onshape CAD → URDF/SDF, Gazebo).
 > **Analysis notebook:** [`usv_log_analysis_2026-12-26_1714.ipynb`](../usv_log_analysis_2026-12-26_1714.ipynb)
 > — the executed notebook for this run (41 cells, 5 figures inline, **both parts A and B**): it
@@ -611,7 +611,7 @@ the only unattractive number in part A.
 
 ```bash
 cd argus_v1/analysis
-uv run python 09_metrics_smartrtl.py     # writes metrics_smartrtl.json + ../figures/17h14_*.png
+uv run python analysis/metrics.py --run 2026-12-26_1714     # writes metrics_smartrtl.json + ../figures/17h14_*.png
 ```
 
 Everything in this report is derived from `pixhawk_6c_00000074.BIN` and
