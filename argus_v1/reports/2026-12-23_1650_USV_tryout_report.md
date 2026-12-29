@@ -39,6 +39,15 @@
 > spray, hull attitude and list/trim under differential thrust (relevant to the A1/A2 findings) —
 > and to date any event the log cannot explain. Quantitative statements in this report come from
 > the `.BIN`/`.tlog`, never from the video.
+>
+> **Timebase (added 2026-12-29).** The video was aligned to the log on one unambiguous event:
+> **the arming at `00:08`**, which the log places at **`16:50:01.2` UTC**. That gives
+> **`00:00` (video) = `16:49:53.2` UTC**, i.e. `UTC = video + 16 min 49.53 s`, and the third column of
+> the event timeline below is derived from it. Two caveats: the on-screen clock in the frame reads
+> **16:49** at the start of the video, which is consistent with this anchor only because it displays
+> **hours and minutes** (16:49:53 shows as "16:49") — it is **not** a UTC+1 clock, Portugal being on
+> **WET = UTC+0** in December; and the anchor is read by eye, so the video column is good to about
+> **±2 s**. It is there to find the moment in the footage, not to date the log.
 
 ### Environmental Conditions
 
@@ -97,19 +106,23 @@ official acceptance thresholds.*
 
 ### Event Timeline
 
-| Timestamp (UTC) | Event / mode transition | Notes |
-| --------------- | ----------------------- | ----- |
-| `16:49:07.1` | "Flight plan received" → New mission (1 WP), New fence, New rally | WP1 = `41.504767 N, 8.161871 W` |
-| `16:49:15.5` | Disarmed | boat free-floating in `RTL` |
-| **`16:50:01.2`** | **Armed** — "Warning: Arming Checks Disabled" | **Run start.** Still in `RTL`, 2.0 m from home → no RTL motion |
-| **`16:50:14.7`** | `RTL` → **`AUTO`** · "Mission: 1 WP" | **Mission start.** WpDist = **10.45 m**, bearing **131.9°**, heading 23.9° |
-| `16:50:26.8` | Throttle ramp-up begins | ThrOut 8.3 %, differential +55 µs |
-| `16:50:32–35` | **Heading overshoot**: 129.5° → 157.2° → **164.0°** peak | **+32° past the bearing**; speed peak **0.304 m/s** (+71 %) |
-| `16:50:39 – 16:51:27` | Steady cruise: 0.16 m/s, heading oscillating 107–130° | CTE oscillates −0.26 … +0.08 m |
-| `16:51:12.3` | WpDist < `WP_RADIUS` (3.0 m) | 57.7 s after `AUTO` |
-| `16:51:23.7` | WpDist < 1.0 m | speed decaying 0.18 → 0.02 m/s |
-| **`16:51:31.9`** | "Reached waypoint #1" · **"Mission Complete"** | WpDist ≈ 0.2 m; min **0.00 m** at 16:51:33 |
-| `16:51:51.9` | **Disarmed** | **Run end.** WpDist 0.25 m (boat drifting in `AUTO`) |
+| Timestamp (UTC) | Video | Event / mode transition | Notes |
+| --------------- | ----- | ----------------------- | ----- |
+| `16:49:07.1` | — | "Flight plan received" → New mission (1 WP), New fence, New rally | WP1 = `41.504767 N, 8.161871 W` |
+| `16:49:15.5` | — | Disarmed | boat free-floating in `RTL` |
+| **`16:50:01.2`** | **`[00:08]`** | **Armed** — "Warning: Arming Checks Disabled" | **Run start.** Still in `RTL`, 2.0 m from home → no RTL motion. **Video anchor** |
+| **`16:50:14.7`** | `[00:22]` | `RTL` → **`AUTO`** · "Mission: 1 WP" | **Mission start.** WpDist = **10.45 m**, bearing **131.9°**, heading 23.9° |
+| `16:50:26.8` | `[00:34]` | Throttle ramp-up begins | ThrOut 8.3 %, differential +55 µs |
+| `16:50:32–35` | `[00:39–00:42]` | **Heading overshoot**: 129.5° → 157.2° → **164.0°** peak | **+32° past the bearing**; speed peak **0.304 m/s** (+71 %) |
+| `16:50:39 – 16:51:27` | `[00:46–01:34]` | Steady cruise: 0.16 m/s, heading oscillating 107–130° | CTE oscillates −0.26 … +0.08 m |
+| `16:51:12.3` | `[01:19]` | WpDist < `WP_RADIUS` (3.0 m) | 57.7 s after `AUTO` |
+| `16:51:23.7` | `[01:31]` | WpDist < 1.0 m | speed decaying 0.18 → 0.02 m/s |
+| **`16:51:31.9`** | `[01:39]` | "Reached waypoint #1" · **"Mission Complete"** | WpDist ≈ 0.2 m; min **0.00 m** at 16:51:33 |
+| `16:51:51.9` | `[01:59]` | **Disarmed** | **Run end.** WpDist 0.25 m (boat drifting in `AUTO`) |
+
+*The **Video** column is `mm:ss` in <https://youtu.be/m2_xMYtwEAM>, converted from UTC with
+`video = UTC − 16 min 49.5 s` — see the timebase note in §1. Dashes mean the moment precedes the
+video, which starts after the plan upload and the previous disarm. Good to ±2 s.*
 
 ---
 
@@ -259,7 +272,7 @@ official acceptance thresholds.*
 ### Observed Anomalies
 
 **A1 — Heading loop: 32° overshoot then sustained ±12° oscillation (*hunting*)**
-* *Log timestamps:* 16:50:27 – 16:51:30.
+* *Log timestamps:* 16:50:27 – 16:51:30 — in the video, `[00:34 – 01:37]`.
 * *Observed symptom:* after `AUTO` engaged the boat turned from 23.9° to a **164.0° peak** at
   16:50:35 (bearing 131.9° → **+32° overshoot**), then settled into a **limit cycle between 107°
   and 130°** (mean error **−11.6°**, amplitude ±12°, period ≈ 12 s) with yaw rate RMS 5.7 °/s and
