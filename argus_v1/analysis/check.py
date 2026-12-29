@@ -74,7 +74,7 @@ def check_links():
             if re.match(r'^[a-z]+://|^mailto:|^#', t):
                 continue
             if not (where.parent / t.split('#')[0]).exists():
-                fail(where.relative_to(P.ROOT), f'link quebrado: {t}')
+                fail(where.relative_to(P.ROOT), f'broken link: {t}')
     for nb in sorted(P.NOTEBOOKS.glob('*.ipynb')):
         cells = json.loads(nb.read_text())['cells']
         for c in cells:
@@ -85,11 +85,11 @@ def check_links():
                 if re.match(r'^[a-z]+://|^mailto:|^#', t):
                     continue
                 if not (nb.parent / t.split('#')[0]).exists():
-                    fail(nb.relative_to(P.ROOT), f'link quebrado: {t}')
-    print(f'links: {n} verificados')
+                    fail(nb.relative_to(P.ROOT), f'broken link: {t}')
+    print(f'links: {n} checked')
 
 
-# -------------------------------------------------------------------- 3. tabelas
+# ---------------------------------------------------------------------- 3. tables
 SEP = re.compile(r'^\|[\s:\-|]+\|\s*$')
 
 
@@ -136,10 +136,10 @@ def check_tables():
         for c in json.loads(nb.read_text())['cells']:
             if c['cell_type'] == 'markdown':
                 table_ok(nb.relative_to(P.ROOT), ''.join(c['source']))
-    print(f'tabelas: {n} linhas verificadas')
+    print(f'tables: {n} lines checked')
 
 
-# ------------------------------------------------------------- 4. bidirecional
+# --------------------------------------------------------------- 4. cross-links
 def check_crosslinks():
     for rid in P.RUN_IDS:
         rep = [p for p in P.REPORTS.glob(f'{rid}*.md')]
@@ -153,7 +153,7 @@ def check_crosslinks():
                         if c['cell_type'] == 'markdown')
         if f'../reports/{rep[0].name}' not in ntext:
             fail(nb.name, f'no link to ../reports/{rep[0].name}')
-    print(f'ligações bidirecionais: {len(P.RUN_IDS)} pares')
+    print(f'cross-links: {len(P.RUN_IDS)} report ↔ notebook pairs')
 
 
 def main():
