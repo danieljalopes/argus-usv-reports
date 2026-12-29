@@ -63,6 +63,13 @@
 >
 > *Two claims in the title are treated as the author's description, not as measurements:* "open
 > water" (the logged track stays inside 35 m × 26 m of the same water body as the 23 Dec runs) and
+> **Timebase (added 2026-12-29).** Anchored on the event the author identified: **the mission start at
+> `00:06`**, which the log places at **`16:37:31.0` UTC** (`MANUAL` → `AUTO`). Hence
+> **`00:00` (video) = `16:37:25.0` UTC**, `UTC = video + 16 min 37.5 s` — an anchor that also puts the
+> arming 0.8 s earlier at `[00:05]`, so the video opens just before the arm. Portugal is on
+> **WET = UTC+0** in December, and the anchor is read by eye: the video column is good to about
+> **±2 s** and exists to find the moment in the footage, not to date the log.
+>
 > "current conditions" (quantified independently in §6). Quantitative statements come from the
 > `.BIN`/`.tlog`, never from the video.
 >
@@ -126,25 +133,29 @@ asymmetry and an implausible **0.15 A** current reading.
 
 **Event timeline** (UTC, from `MSG`, `MODE`, `CMD`):
 
-| Time | Mode | Event |
-| ---- | ---- | ----- |
-| 16:26:23 | — | autopilot boot (`ArduRover V4.7.3`, `Pixhawk6C`); no reboot for the rest of the log |
-| 16:26:44.6 | `MANUAL` | armed, **`Warning: Arming Checks Disabled`** — first of **four** armings this session |
-| 16:31:35.6 | `HOLD` | `Radio Failsafe` → `HOLD` (mode 4); cleared 0.2 s later (bench/setup noise) |
-| 16:32:26.8 → 16:32:54.6 | `MANUAL` | disarm / re-arm (setup) |
-| 16:35:15.5 | `MANUAL` | **`Flight plan received`** — 5 items (home + 4 WPs); GCS re-sync messages |
-| 16:36:15.6 | `AUTO` | `Mission: 1 WP` engaged **while disarmed**; disarm at 16:36:36.5 |
-| 16:37:30.2 | `MANUAL` | **armed** (`Arming Checks Disabled`); `GUIDED` 0.5 s earlier → `AUTO` 0.8 s later |
-| **16:37:31.0** | `MANUAL` → `AUTO` | **mission start**, `Mission: 1 WP` |
-| 16:37:31.0 → 16:38:47.3 | `AUTO` | leg 1 → WP1 (76.3 s) |
-| 16:38:47.3 | `AUTO` | **`Reached waypoint #1`** → `Mission: 2 WP` |
-| 16:38:47.3 → 16:40:14.0 | `AUTO` | leg 2 → WP2 (86.7 s) |
-| 16:40:14.0 | `AUTO` | **`Reached waypoint #2`** → `Mission: 3 WP` |
-| 16:40:14.0 → 16:41:32.8 | `AUTO` | leg 3 → WP3 (78.8 s) |
-| 16:41:32.8 | `AUTO` | **`Reached waypoint #3`** → `Mission: 4 WP` |
-| 16:41:32.8 → 16:43:10.8 | `AUTO` | leg 4 → WP4 (98.0 s, longest and straightest) |
-| **16:43:10.8** | `AUTO` | **`Reached waypoint #4`** / **`Mission Complete`** — vehicle **stays armed in `AUTO`** (C4) |
-| 16:51:21 / 16:55:52 | `AUTO` | GCS re-connect re-sync (`New fence`, `GPS 1: probing`) — no mode change, no reboot |
+| Time | Video | Mode | Event |
+| ---- | ----- | ---- | ----- |
+| 16:26:23 | `[-11:02]` | — | autopilot boot (`ArduRover V4.7.3`, `Pixhawk6C`); no reboot for the rest of the log |
+| 16:26:44.6 | `[-10:40]` | `MANUAL` | armed, **`Warning: Arming Checks Disabled`** — first of **four** armings this session |
+| 16:31:35.6 | `[-05:49]` | `HOLD` | `Radio Failsafe` → `HOLD` (mode 4); cleared 0.2 s later (bench/setup noise) |
+| 16:32:26.8 → 16:32:54.6 | `[-04:58 → -04:30]` | `MANUAL` | disarm / re-arm (setup) |
+| 16:35:15.5 | `[-02:10]` | `MANUAL` | **`Flight plan received`** — 5 items (home + 4 WPs); GCS re-sync messages |
+| 16:36:15.6 | `[-01:09]` | `AUTO` | `Mission: 1 WP` engaged **while disarmed**; disarm at 16:36:36.5 |
+| 16:37:30.2 | `[00:05]` | `MANUAL` | **armed** (`Arming Checks Disabled`); `GUIDED` 0.5 s earlier → `AUTO` 0.8 s later |
+| **16:37:31.0** | `[00:06]` | `MANUAL` → `AUTO` | **mission start**, `Mission: 1 WP` — **video anchor** |
+| 16:37:31.0 → 16:38:47.3 | `[00:06 → 01:22]` | `AUTO` | leg 1 → WP1 (76.3 s) |
+| 16:38:47.3 | `[01:22]` | `AUTO` | **`Reached waypoint #1`** → `Mission: 2 WP` |
+| 16:38:47.3 → 16:40:14.0 | `[01:22 → 02:49]` | `AUTO` | leg 2 → WP2 (86.7 s) |
+| 16:40:14.0 | `[02:49]` | `AUTO` | **`Reached waypoint #2`** → `Mission: 3 WP` |
+| 16:40:14.0 → 16:41:32.8 | `[02:49 → 04:08]` | `AUTO` | leg 3 → WP3 (78.8 s) |
+| 16:41:32.8 | `[04:08]` | `AUTO` | **`Reached waypoint #3`** → `Mission: 4 WP` |
+| 16:41:32.8 → 16:43:10.8 | `[04:08 → 05:46]` | `AUTO` | leg 4 → WP4 (98.0 s, longest and straightest) |
+| **16:43:10.8** | `[05:46]` | `AUTO` | **`Reached waypoint #4`** / **`Mission Complete`** — vehicle **stays armed in `AUTO`** (C4) |
+| 16:51:21 / 16:55:52 | `[13:56 / 18:27]` | `AUTO` | GCS re-connect re-sync (`New fence`, `GPS 1: probing`) — no mode change, no reboot |
+
+*The **Video** column is `mm:ss` in <https://www.youtube.com/watch?v=rq8Lrq9q8xE>, from
+`video = UTC − 16 min 37.5 s` (§1). Negative values precede the footage: the video opens **11 min 02 s
+after the boot message** quoted in the first row, and 5 s before the arming that starts run A.*
 
 > Note on the stated window: the operator's note gives "16:37 – 16:42"; the log places
 > `Mission Complete` at **16:43:10.8**. The report uses log time throughout (time base from GPS
