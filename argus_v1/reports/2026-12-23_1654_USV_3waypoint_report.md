@@ -54,6 +54,13 @@
 >
 > *Video description: none published — the author confirmed (2026-12-29) that the YouTube entry
 > carries no description text. See Appendix B.*
+>
+> **Timebase (added 2026-12-29).** Anchored on one unambiguous event: **the arming at `00:07`**, which
+> the log places at **`16:54:24.5` UTC** — the second of the two armings, the one this report measures
+> from. Hence **`00:00` (video) = `16:54:17.5` UTC**, `UTC = video + 16 min 54.5 s`, which also puts the
+> end of the setup arming (`16:54:18.9`) at `[00:01]`, i.e. the video starts while the first arming is
+> still live. Portugal is on **WET = UTC+0** in December, and the anchor is read by eye: the video
+> column is good to about **±2 s** and exists to find the moment in the footage, not to date the log.
 
 ### Environmental Conditions
 
@@ -103,23 +110,26 @@ GNC stack is *repeatable across legs*, which is the prerequisite for tuning it.
 
 **Event timeline** (UTC, from `MSG`, `MODE`, `CMD`):
 
-| Time | Mode | Event |
-| ---- | ---- | ----- |
-| 16:52:52.0 | `AUTO` | **`Flight plan received`** — 4 items (home + 3 WPs); the `CMD` rows are written at 16:53:44.3 |
-| 16:53:44.3 → 16:54:18.9 | `AUTO` | `Throttle armed` #1 (`Arming Checks Disabled`), disarmed again 34.6 s later (setup) |
-| 16:54:24.5 | `AUTO` | **`Throttle armed` #2 + `Arming Checks Disabled`** — the arming this report measures from |
-| 16:54:40.6 | `AUTO` → `MANUAL` | operator re-sets the mode while armed; no controller engaged |
-| 16:54:44.5 | `MANUAL` → `AUTO` | **`Mission: 1 WP`** — leg 1, 10.1 m from WP1 |
-| 16:54:44.5 → 16:55:53.4 | `AUTO` | leg 1: home → WP1 (68.8 s) |
-| 16:55:53.4 | `AUTO` | **`Reached waypoint #1`** → **`Mission: 2 WP`** — turn onto leg 2 |
-| 16:55:53.4 → 16:56:46.0 | `AUTO` | leg 2: WP1 → WP2 (52.6 s) |
-| 16:56:46.0 | `AUTO` | **`Reached waypoint #2`** → **`Mission: 3 WP`** — turn onto leg 3 |
-| 16:56:46.0 → 16:58:14.9 | `AUTO` | leg 3: WP2 → WP3 (88.9 s) |
-| 16:58:14.9 | `AUTO` | **`Reached waypoint #3`** / **`Mission Complete`** — vehicle **stays armed**, no `AUTO` exit |
-| 16:58:40.2 | `AUTO` → **`HOLD`** | **`Radio Failsafe`** — RC link lost 26 s after completion; `HOLD` instead of the configured `RTL` (B5); held 95 s |
-| 17:00:15.1 | `HOLD` | `Radio Failsafe Cleared` |
-| 17:01:05 | `HOLD` → `MANUAL` | operator retakes control |
-| 17:00:21.8 | — | **Firmware re-initialisation** (banner `ArduRover V4.7.3`; log continues) |
+| Time | Video | Mode | Event |
+| ---- | ----- | ---- | ----- |
+| 16:52:52.0 | — | `AUTO` | **`Flight plan received`** — 4 items (home + 3 WPs); the `CMD` rows are written at 16:53:44.3 |
+| 16:53:44.3 → 16:54:18.9 | `[— → 00:01]` | `AUTO` | `Throttle armed` #1 (`Arming Checks Disabled`), disarmed again 34.6 s later (setup) |
+| 16:54:24.5 | **`[00:07]`** | `AUTO` | **`Throttle armed` #2 + `Arming Checks Disabled`** — the arming this report measures from. **Video anchor** |
+| 16:54:40.6 | `[00:23]` | `AUTO` → `MANUAL` | operator re-sets the mode while armed; no controller engaged |
+| 16:54:44.5 | `[00:27]` | `MANUAL` → `AUTO` | **`Mission: 1 WP`** — leg 1, 10.1 m from WP1 |
+| 16:54:44.5 → 16:55:53.4 | `[00:27–01:36]` | `AUTO` | leg 1: home → WP1 (68.8 s) |
+| 16:55:53.4 | `[01:36]` | `AUTO` | **`Reached waypoint #1`** → **`Mission: 2 WP`** — turn onto leg 2 |
+| 16:55:53.4 → 16:56:46.0 | `[01:36–02:29]` | `AUTO` | leg 2: WP1 → WP2 (52.6 s) |
+| 16:56:46.0 | `[02:29]` | `AUTO` | **`Reached waypoint #2`** → **`Mission: 3 WP`** — turn onto leg 3 |
+| 16:56:46.0 → 16:58:14.9 | `[02:29–03:57]` | `AUTO` | leg 3: WP2 → WP3 (88.9 s) |
+| 16:58:14.9 | `[03:57]` | `AUTO` | **`Reached waypoint #3`** / **`Mission Complete`** — vehicle **stays armed**, no `AUTO` exit |
+| 16:58:40.2 | `[04:23]` | `AUTO` → **`HOLD`** | **`Radio Failsafe`** — RC link lost 26 s after completion; `HOLD` instead of the configured `RTL` (B5); held 95 s |
+| 17:00:15.1 | `[05:58]` | `HOLD` | `Radio Failsafe Cleared` |
+| 17:00:21.8 | `[06:04]` | — | **Firmware re-initialisation** (banner `ArduRover V4.7.3`; log continues) |
+| 17:01:05 | `[06:48]` | `HOLD` → `MANUAL` | operator retakes control |
+
+*The **Video** column is `mm:ss` in <https://www.youtube.com/watch?v=6yVbjQYW9pE>, from
+`video = UTC − 16 min 54.5 s` (§1). A dash means the moment precedes the footage.*
 
 > Note on the stated window: the operator's note gives "16:54 – 16:57"; the log places disarm-free
 > completion at **16:58:14.9**. The report uses log time throughout (time base from GPS `GWk/GMS`,
